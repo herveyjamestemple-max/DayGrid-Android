@@ -1,6 +1,6 @@
 # DayGrid Android — Development Document
 
-Last updated: 2026-12-17 · Stage 1 inspection complete, Stage 2 (foundation repair) in progress.
+Last updated: 2026-12-17 · Stages 1–3 + 5 complete, Stage 4 reminders partially complete (exact alarms next), Stage 6 unit tests green / device pass pending. See ROADMAP.md and QA-REPORT.md. Initial git commit: 55a19ef.
 
 ## Build environment (verified 2026-12-17)
 
