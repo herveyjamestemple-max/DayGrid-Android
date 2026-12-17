@@ -25,37 +25,49 @@ Last updated: 2026-12-17
 - [x] Automatic saving via Room on every mutation (no Save buttons in flows;
       forms save on confirm)
 
-## Stage 4 — Tracking and organization ✅ (reminders partial)
+## Stage 4 — Tracking and organization ✅
 - [x] Calendar (month grid from real completions/due tasks, day detail, edit-day toggles)
 - [x] Streaks (pure StreakCalculator; unfinished today does not break; weekend-aware)
 - [x] Statistics (today/7d/30d rates, 7-day chart, per-habit streaks/rates, task counts)
-- [~] Reminders: settings toggle + permission flow + WorkManager worker + boot
-      reschedule work, but timing is 15-minute polling (known limitation).
-      **Next: exact AlarmManager scheduling per habit/task reminder time.**
+- [x] Reminders: **exact AlarmManager alarms** replace WorkManager polling —
+      per-habit/per-task triggers via pure ReminderTimeCalculator, reschedule on
+      save/archive/settings-toggle, cancel on archive/wipe, receiver re-validates
+      from DB before notifying, boot/package-replace/timezone recovery,
+      SCHEDULE_EXACT_ALARM status surfaced in Settings with guided opt-in,
+      inexact fallback when permission denied (WorkManager dep removed).
+      Honest caveat: Doze/OEM optimizers can still delay delivery.
 
-## Stage 5 — User experience ✅ (mostly)
-- [x] Settings screen (theme, language, notifications, week start, haptics,
-      animations — haptics wired to toggles; animation preference stored)
+## Stage 5 — User experience ✅ (device pass pending)
+- [x] Settings screen (theme, language, notifications + exact-alarm status,
+      week start, haptics wired, animations wired to onboarding pager)
 - [x] Language selection persisted + applied (values-fil, values-ceb core strings)
-- [x] Empty states on all lists; loading splash state
-- [ ] Error states beyond validation (invalid time inline error exists)
+- [x] Empty states on all lists; loading splash state; inline time validation
+- [x] Calendar accessibility: localized prev/next-month descriptions, day-cell
+      semantics with formatted dates
 - [ ] Full TalkBack pass + rotation test (needs device/emulator)
 
 ## Stage 6 — Stability and optimization 🔄 in progress
-- [x] `assembleDebug` green; `testDebugUnitTest` green (16 tests)
-- [x] Streak/date logic unit-tested; DST-safe day stepping
-- [ ] Device/emulator runtime pass: navigation, persistence across relaunch,
-      rotation, permission flow (blocked: no device connected)
-- [ ] Instrumented tests (Room DAO + one UI journey) once emulator available
-- [ ] Prune unused dependencies (Coil, serialization-json usage audit,
-      material-icons-extended size) — decision needed before release hardening
+- [x] `assembleDebug` green; `testDebugUnitTest` green (27 tests)
+- [x] Streak/date/reminder logic unit-tested; DST-safe day stepping
+- [x] **Database v2**: schema export enabled, `fallbackToDestructiveMigration`
+      removed, MIGRATION_1_2 (two indexes) verified offline against exported
+      schemas with SQLite row-preservation check; schemas committed
+- [x] Instrumented tests written (DAO persistence ×5, MigrationTest×1) +
+      schemas in androidTest assets; compile-verified via assembleDebugAndroidTest
+- [ ] Run instrumented tests on device/emulator (blocked: none available)
+- [ ] Device runtime pass: navigation, persistence across relaunch, rotation,
+      notification permission flow, exact-alarm delivery after reboot
+- [ ] Prune unused dependencies (Coil currently unused; material-icons-extended
+      size audit) — decision needed before release hardening
 
 ## Stage 7 — Future expansion
-- [ ] Exact-alarm reminders (Stage 4 completion)
-- [ ] Backup/restore (export/import JSON) — UI placeholder is honest/disabled
-- [ ] Category management screen (create/rename/recolor custom categories)
+- [x] Backup/restore: versioned JSON export/import via SAF (validated before
+      wipe, transactional restore, orphan-FK cleanup, reminder reschedule;
+      last-backup timestamp shown). See data/BackupRepository.kt
+- [x] Category management (Settings → Manage Categories: add/rename/recolor/
+      delete custom; defaults locked)
+- [x] Calendar task/habit editing (tap day item → edit form)
 - [ ] Habit detail screen (history grid) — currently edit-via-form
 - [ ] AI features (separate project; modular, opt-in, no paid APIs without approval)
 - [ ] iOS preparation (cross-platform evaluation; no code commitment yet)
-- [ ] Real Room migrations replacing fallbackToDestructiveMigration before first public release
 - [ ] Play Store preparation (signing, screenshots, listing) — Phase 5 of master plan

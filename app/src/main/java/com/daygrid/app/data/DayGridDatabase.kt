@@ -5,6 +5,28 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+/**
+ * v1 -> v2: adds two indexes used by per-habit range queries
+ * (habit_completions.habitId) and completed-task ordering
+ * (tasks.completedAt). Pure index creation — no table rebuilds, no data loss.
+ * Verified against the exported schemas (app/schemas/) and by
+ * MigrationTest (instrumented) + an offline SQLite simulation.
+ */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_habit_completions_habitId` " +
+                "ON `habit_completions` (`habitId`)"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_tasks_completedAt` " +
+                "ON `tasks` (`completedAt`)"
+        )
+    }
+}
 
 @Database(
     entities = [
@@ -13,8 +35,8 @@ import androidx.room.TypeConverters
         HabitCompletion::class,
         Task::class
     ],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class DayGridDatabase : RoomDatabase() {
@@ -33,7 +55,11 @@ abstract class DayGridDatabase : RoomDatabase() {
                     DayGridDatabase::class.java,
                     "daygrid.db"
                 )
-                    .fallbackToDestructiveMigration()
+                    // No fallbackToDestructiveMigration: schema upgrades go
+                    // through explicit migrations above so user data is never
+                    // silently wiped. A missing migration now fails loudly
+                    // (caught in QA) instead of destroying data.
+                    .addMigrations(MIGRATION_1_2)
                     .addCallback(DatabaseCallback())
                     .build()
                 INSTANCE = instance

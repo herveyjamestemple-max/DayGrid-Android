@@ -1,6 +1,6 @@
 # DayGrid Android — Development Document
 
-Last updated: 2026-12-17 · Stages 1–3 + 5 complete, Stage 4 reminders partially complete (exact alarms next), Stage 6 unit tests green / device pass pending. See ROADMAP.md and QA-REPORT.md. Initial git commit: 55a19ef.
+Last updated: 2026-12-17 (cycle 2) · Stages 1–5 complete incl. exact-alarm reminders, DB v2 migration, backup/restore, category manager; Stage 6 compile+unit green, device pass pending (no device/emulator). See ROADMAP.md and QA-REPORT.md.
 
 ## Build environment (verified 2026-12-17)
 
@@ -106,3 +106,17 @@ then add theme + navigation shell.
   exact-alarm scheduling deferred to the reminders stage and documented as a limitation.
 - 2026-12-17: Consolidate DB access on DayGridDatabase.getDatabase (the callback-seeding
   singleton); DayGridApplication.getDatabase delegates to it.
+- 2026-12-17 (cycle 2): Exact reminders via AlarmManager (per-entity PendingIntents,
+  setExactAndAllowWhileIdle + inexact fallback). `USE_EXACT_ALARM` deliberately NOT
+  requested (reserved for alarm-clock apps; misleading). WorkManager removed entirely —
+  receiver re-validates from DB before notifying, so stale alarms after edit/delete/
+  archive are harmless no-ops that self-clean.
+- 2026-12-17 (cycle 2): DB v2 via hand-written MIGRATION_1_2 (two indexes);
+  `fallbackToDestructiveMigration` removed; schemas exported to app/schemas and
+  copied to androidTest assets for MigrationTestHelper.
+- 2026-12-17 (cycle 2): Backup format = versioned JSON (BackupData v1) using
+  kotlinx.serialization (compiler plugin added — it was missing); restore validates
+  fully before clearing tables, runs inserts in a Room transaction, nulls orphan
+  category FKs, reseeds defaults only if the table ends up empty.
+- 2026-12-17 (cycle 2): Streak rule confirmed — unfinished today does not break a
+  streak (StreakCalculator), replacing Kilo's harsher repo logic.

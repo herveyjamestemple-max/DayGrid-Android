@@ -18,7 +18,10 @@ Last updated: 2026-12-17
 | Initial build (Kilo handoff state) | `gradlew assembleDebug` | ❌ FAILED (~100 compile errors) |
 | After Stage 2 repairs | `gradlew assembleDebug` | ✅ BUILD SUCCESSFUL, `app-debug.apk` produced |
 | After Stage 3 (all screens) | `gradlew assembleDebug` | ✅ BUILD SUCCESSFUL (19.9 MB debug APK) |
-| Unit tests | `gradlew testDebugUnitTest` | ✅ BUILD SUCCESSFUL — 16/16 tests pass (DateUtilsTest ×7, StreakCalculatorTest ×9) |
+| Unit tests (cycle 1) | `gradlew testDebugUnitTest` | ✅ 16/16 pass (DateUtils ×7, StreakCalculator ×9) |
+| Exact reminders (cycle 2) | `gradlew assembleDebug testDebugUnitTest` | ✅ BUILD SUCCESSFUL — 27/27 unit tests (incl. ReminderTimeCalculator ×11) |
+| DB migration v1→v2 (offline) | Python/sqlite3 replay of schema 1.json + MIGRATION_1_2 vs schema 2.json | ✅ rows preserved; both index DDLs match Room-generated definitions |
+| Instrumented tests compile | `gradlew assembleDebugAndroidTest` | ✅ (compiles; NOT executed — no device/emulator) |
 
 Unit-test coverage includes: start-of-day normalization, month-boundary day
 addition, Monday/Sunday week starts, day differences, same-day checks,
@@ -50,27 +53,31 @@ reset, weekday habits across weekends, best-streak gaps.
 
 ## Known limitations (honest)
 
-1. **Reminders are imprecise**: WorkManager periodic minimum is 15 minutes and
-   the worker fires only within a 60-second window of the reminder time, so
-   some reminders will be missed. Correct fix = AlarmManager exact alarms
-   (permissions already declared) — scheduled next (ROADMAP Stage 4).
+1. **Reminder delivery is exact-intent, not guaranteed**: exact alarms are
+   the most precise Android mechanism, but Doze quotas and OEM battery
+   optimizers can still delay them; without SCHEDULE_EXACT_ALARM permission
+   the app falls back to inexact alarms (surfaced in Settings). End-to-end
+   delivery (incl. after reboot) is code-verified + unit-tested trigger
+   math, but has NOT been observed on a device this session.
 2. **No device/emulator runtime test yet**: navigation back-stack behavior,
-   DataStore-on-first-launch flow, permission dialog, rotation, and relaunch
-   persistence have not been executed on Android. Compile + unit tests only.
-3. **Database migrations**: v1 uses `fallbackToDestructiveMigration()` — fine
-   pre-release with zero shipped data; must be replaced with real migrations
-   before any public release (reads would lose data on schema bump otherwise).
-4. **Calendar task tap** toggles via checkbox only; tapping a calendar task
-   card does not open the editor (card click is a no-op in calendar context).
-5. **Category management UI** (create/rename custom categories) not built;
-   seeded defaults are used and picker-supported.
-6. **Animation preference** is persisted and stored; only haptics are visibly
-   wired (toggle feedback). No decorative fake behavior implied.
-7. Deprecation warnings remain: `-Xopt-in` compiler args, two
-   `LinearProgressIndicator(Float)` call sites in HomeScreen (Kilo's code).
-8. Unused dependencies carried over from handoff (Coil, kotlinx-serialization
-   (used only for habit customDays JSON), material-icons-extended) — audit
-   before release; APK size currently ~19.9 MB debug.
+   DataStore-on-first-launch flow, permission dialogs, rotation, relaunch
+   persistence, SAF backup/restore pickers, and instrumented tests
+   (written + compile-verified in app/src/androidTest) have not been
+   executed on Android. Compile + JVM tests + offline SQLite migration
+   replay only.
+3. **Database migrations**: destructive fallback REMOVED in cycle 2 (v2 +
+   MIGRATION_1_2, schemas exported). Future schema changes MUST ship with a
+   migration + MigrationTest case — the app now fails loudly instead of
+   wiping data if one is missing.
+4. ~~Calendar task tap~~ — fixed in cycle 2: day items open edit forms.
+5. ~~Category management UI~~ — fixed in cycle 2 (Settings → Manage Categories).
+6. **Animation preference** now wires the onboarding pager (instant vs
+   animated); there are few other animations in the app to gate.
+7. Deprecation warnings fixed in cycle 2 (`-opt-in`, progress lambdas,
+   `packaging` DSL). Remaining known warnings: none blocking.
+8. Unused dependency candidate: Coil (no image loading in app) — audit
+   before release; APK size ~19.9 MB debug. kotlinx-serialization is now
+   genuinely used (backup format + customDays JSON) with its compiler plugin.
 
 ## Next QA actions (need device or emulator)
 

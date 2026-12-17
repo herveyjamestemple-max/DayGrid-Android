@@ -17,7 +17,11 @@ import kotlinx.serialization.Serializable
             onDelete = ForeignKey.SET_NULL
         )
     ],
-    indices = [Index("categoryId"), Index("dueDate"), Index("isCompleted"), Index("isArchived")]
+    // v2: completedAt index added (completed-tasks ordering); see MIGRATION_1_2.
+    indices = [
+        Index("categoryId"), Index("dueDate"), Index("isCompleted"),
+        Index("isArchived"), Index("completedAt")
+    ]
 )
 data class Task(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

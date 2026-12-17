@@ -1,5 +1,54 @@
 # Changelog — DayGrid Android
 
+## 2026-12-17 (cycle 2) — Exact reminders, DB v2 migration, backup/restore, categories, calendar editing
+
+### Priority 1 — Exact reminders (AlarmManager replaces WorkManager polling)
+- New `util/ReminderTimeCalculator` (pure, 11 unit tests): next habit trigger
+  (schedule-aware, 8-day scan) and one-shot task trigger from HH:mm times
+- New `notification/ReminderScheduler` (per-entity PendingIntents,
+  FLAG_IMMUTABLE; setExactAndAllowWhileIdle when SCHEDULE_EXACT_ALARM granted,
+  inexact fallback otherwise; USE_EXACT_ALARM deliberately not requested),
+  `ReminderReceiver` (re-validates from DB before notifying, habit chain
+  reschedule, task one-shot), shared `Notifications` poster
+- BootReceiver now recovers alarms after boot / package replace / timezone /
+  time changes; Application.onCreate also reschedules (heals missed days)
+- Scheduling wired into save/archive paths (Habits, Tasks, Home, Calendar VMs)
+  and Settings notification toggle (on → rescheduleAll, off → cancelAll);
+  data wipe cancels alarms before clearing
+- Settings shows exact-alarm permission status with guided opt-in to the
+  system setting (refreshes on resume)
+- NotificationWorker deleted; WorkManager dependency removed
+
+### Priority 2 — Database reliability
+- Schema export enabled (app/schemas committed); DB v1→v2 adds indexes
+  `habit_completions(habitId)` + `tasks(completedAt)`
+- `MIGRATION_1_2` hand-written; `fallbackToDestructiveMigration()` REMOVED
+- Migration verified offline: v1 schema replayed in SQLite, sample rows
+  inserted, migration applied — rows preserved and index DDL matches
+  Room-generated 2.json exactly. Instrumented MigrationTest added for
+  device/emulator runs (schema JSONs in androidTest assets)
+
+### Priority 3 — Missing functionality
+- Backup/restore: versioned JSON (BackupData/BackupRepository) exported and
+  imported via SAF in Settings; validation before wipe, transactional
+  restore, orphan category refs nulled, empty-category reseed guard,
+  reminders recomputed after import, last-backup timestamp persisted/shown
+- Category management UI (Settings): add/rename/recolor/delete custom
+  categories; defaults locked (FK SET_NULL protects existing rows)
+- Calendar: tapping a day's task or habit opens its edit form
+- Fixed missing kotlinx.serialization compiler plugin (BackupData.serializer
+  unresolved) — the plugin is now applied in root + app build files
+
+### Priority 4/5 — Verification prep + polish
+- Instrumented DAO tests (5) + migration test (1) written; `testDebugUnitTest`
+  27/27 green (added ReminderTimeCalculatorTest ×11)
+- Animations setting wired (onboarding pager instant vs animated);
+  calendar a11y semantics + localized prev/next descriptions;
+  LinearProgressIndicator/progress lambda deprecations fixed, `-opt-in`
+  compiler args cleaned, `packaging` DSL renamed
+- Still NO device/emulator: instrumented tests compile-verified only
+  (`assembleDebugAndroidTest`), not executed — see QA-REPORT.md
+
 ## 2026-12-17 — Handoff takeover: Stage 1–6 foundation + core features
 
 Adopted the existing Kilo Code project at `DayGrid-Android` (Kotlin/Compose/Room)

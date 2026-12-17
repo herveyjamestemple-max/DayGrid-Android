@@ -18,7 +18,8 @@ import kotlinx.serialization.Serializable
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("date")]
+    // v2: habitId index added (per-habit range queries); see MIGRATION_1_2.
+    indices = [Index("date"), Index("habitId")]
 )
 data class HabitCompletion(
     val habitId: Long,
