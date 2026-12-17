@@ -241,7 +241,8 @@ fun DailySummaryCard(
                         Text(
                             text = "$completedHabits / $activeHabits",
                             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            softWrap = false
                         )
                     }
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
@@ -266,7 +267,8 @@ fun DailySummaryCard(
                         Text(
                             text = "$completedTasks / $activeTasks",
                             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            softWrap = false
                         )
                     }
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))

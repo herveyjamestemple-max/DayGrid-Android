@@ -187,7 +187,12 @@ fun HabitFormDialog(
                     Habit.ScheduleType.WEEKDAYS to R.string.schedule_weekdays,
                     Habit.ScheduleType.CUSTOM to R.string.schedule_custom
                 ).forEach { (type, labelRes) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { scheduleType = type },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         RadioButton(
                             selected = scheduleType == type,
                             onClick = { scheduleType = type }

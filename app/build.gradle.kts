@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,27 @@ plugins {
     id("kotlin-kapt")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
+
+// Release signing (optional until a keystore exists):
+// - Create ../keystore.properties (GITIGNORED, never commit) with:
+//     storeFile=/absolute/path/to/upload-key.jks
+//     storePassword=...
+//     keyAlias=...
+//     keyPassword=...
+// - Or set env vars DAYGRID_KEYSTORE_PATH / DAYGRID_KEYSTORE_PASSWORD /
+//   DAYGRID_KEY_ALIAS / DAYGRID_KEY_PASSWORD.
+// - If neither is present, release builds stay UNSIGNED (current RC state).
+// Passwords are never hardcoded in this file. See PLAY-STORE.md runbook.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+fun signingValue(property: String, envVar: String): String? =
+    keystoreProperties.getProperty(property) ?: System.getenv(envVar)
+val releaseStoreFile = signingValue("storeFile", "DAYGRID_KEYSTORE_PATH")
+val hasReleaseSigning = !releaseStoreFile.isNullOrBlank()
 
 android {
     namespace = "com.daygrid.app"
@@ -15,15 +38,29 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0.0-rc1"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = signingValue("storePassword", "DAYGRID_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = signingValue("keyAlias", "DAYGRID_KEY_ALIAS") ?: ""
+                keyPassword = signingValue("keyPassword", "DAYGRID_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -1,0 +1,150 @@
+# DayGrid — Google Play Preparation
+
+Prepared 2026-12-17 (finalization cycle). Everything below describes the
+actual implemented app — no feature is claimed before it exists.
+
+## App facts
+
+| Field | Value |
+|---|---|
+| App name | DayGrid |
+| Application ID | `com.daygrid.app` |
+| Version | 1.0.0 (code 1) |
+| Min SDK / Target SDK | 26 / 34 |
+| Pricing model | Free at launch decision is the account holder's; app contains no ads, no IAP, no subscriptions in code |
+| Category (recommended) | Productivity |
+| Content rating | To be completed in Play Console (expected: Everyone — no objectionable content areas in app) |
+| Developer account | Must be registered/verified by the authorized adult account holder (see §7) |
+
+## Short description (≤80 chars)
+
+> Plan your day, build habits, and watch consistency grow — privately, offline.
+
+## Full description (draft — accurate to implemented features)
+
+DayGrid helps you organize your day and build lasting consistency — privately
+and fully offline, with no account and no sign-up.
+
+• Plan today: see today's habits and tasks with live progress at a glance.
+• Build habits: daily, weekday, or custom schedules with honest streaks
+  (unscheduled rest days never break a streak).
+• Manage tasks: due dates, priorities, categories, overdue/today/upcoming views.
+• See your month: a calendar colored by real completions, tappable day detail.
+• Understand progress: today / 7-day / 30-day completion rates and per-habit
+  streaks — calculated only from your records.
+• Gentle reminders (optional, your permission): per-habit and per-task times;
+  exact-alarm permission is explained in-app when needed.
+• Make it yours: categories with colors, light/dark/system theme, week-start
+  choice, English / Filipino / Cebuano.
+• Your data stays yours: everything is stored only on your device and saves
+  automatically. Export a backup file anytime and restore it later.
+
+DayGrid makes no network connections, shows no ads, and contains no tracking.
+Reminders rely on Android's alarm system and can occasionally be delayed by
+battery optimizations despite exact alarms — the app says so openly in Settings.
+
+## Feature summary for listing bullets
+
+- Offline-first habit & task tracker; automatic saving (Room database)
+- Schedule-aware streaks; calendar from real records
+- Optional habit/task reminders with exact-alarm permission guidance
+- JSON backup & restore (user-controlled files via system picker)
+- English / Filipino / Cebuano; light + dark themes
+
+## Keywords (for description text, not metadata stuffing)
+
+habit tracker, daily planner, consistency, streaks, task list, calendar,
+productivity, routines, offline
+
+## Privacy & Data Safety (draft for Play Console form)
+
+Verified against Manifest + merged dependencies (no INTERNET permission,
+no analytics/ads/crash SDKs, no network calls in code):
+
+- **Data collected by the app: none.** No accounts, no servers, no analytics.
+- **Data stored on device:** habits, tasks, completions, categories,
+  preferences (Room + DataStore). Auto Backup cloud copy is excluded by
+  data-extraction rules; device-to-device transfer includes the database.
+- **Data shared:** none. The only export path is the user-initiated backup
+  file written through the Android system file picker to a location the
+  user chooses; DayGrid never transmits it.
+- **Permissions:** POST_NOTIFICATIONS (reminders, runtime-requested),
+  SCHEDULE_EXACT_ALARM (precise reminder times, user-granted in system
+  settings), RECEIVE_BOOT_COMPLETED (reschedule alarms after reboot),
+  VIBRATE (notification channel). No location, contacts, camera, or storage
+  permissions. SAF needs no storage permission.
+- **Data deletion:** Settings → Delete all data removes everything on-device;
+  uninstalling removes app data. (In-app backup files the user exported are
+  the user's responsibility.)
+- Privacy policy URL: a hosted page is required by Play. The in-app About/
+  privacy summary text in Settings is accurate source material; publish it
+  (e.g. on the DayGrid website repo) and link it before submission.
+
+## Screenshots — capture plan (PENDING genuine captures)
+
+Do not fabricate. When a device/emulator is available, capture at 1080×2400
+(or device native) in this order, light theme, English:
+
+1. Home dashboard with at least one completed habit and one task checked
+2. Habits list showing streak + a checked today row
+3. Tasks grouped view (Today section)
+4. Calendar month with colored completion days + day detail visible
+5. Statistics (rates + 7-day chart + per-habit rows)
+6. Settings (theme/language/reminders sections) — dark theme variant optional
+
+Feature graphic (1024×500) and icon (512×512 PNG export of the adaptive
+foreground on brand green) to be produced at submission time from the
+in-repo vector assets (`res/drawable/ic_launcher_foreground.xml` on
+`#157347` background).
+
+## Signing runbook (authorized adult / account holder only)
+
+Signing credentials must never be pasted into chats, committed to git, or
+stored anywhere in this repository. Run these steps locally:
+
+1. Generate the upload key (interactive password prompts — type them only
+   into your own terminal):
+   ```
+   keytool -genkeypair -v -keystore upload-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias daygrid
+   ```
+   Keep `upload-key.jks` and its passwords somewhere safe **outside** this
+   repo (password manager + offline backup). Losing them means losing the
+   ability to update this listing.
+2. Create `keystore.properties` in the project root (already gitignored):
+   ```
+   storeFile=C:/path/to/upload-key.jks
+   storePassword=<the password you typed>
+   keyAlias=daygrid
+   keyPassword=<the password you typed>
+   ```
+   (Alternatively export DAYGRID_KEYSTORE_PATH / DAYGRID_KEYSTORE_PASSWORD /
+   DAYGRID_KEY_ALIAS / DAYGRID_KEY_PASSWORD in your shell.)
+3. Build signed artifacts:
+   ```
+   .\gradlew.bat bundleRelease assembleRelease
+   ```
+   Outputs: `app-release.aab` (signed) + `app-release.apk` (signed) —
+   no longer `-unsigned`.
+4. Verify: `apksigner verify --print-certs app-release.apk` (from build-tools)
+   and install the signed APK on a device for a smoke test before upload.
+
+## Google Play account responsibilities (account holder)
+
+These require the authorized adult account holder — development cannot do them:
+- Google Play Console developer registration + identity verification +
+  one-time registration fee
+- Accepting the Developer Distribution Agreement and policies
+- Completing content rating questionnaire, target-audience declaration,
+  data-safety form (draft above), ads declaration (app has none), app access
+  instructions if reviewers need credentials (app needs none — say so)
+- Closed testing track requirements where applicable for new personal accounts
+- Uploading the signed AAB, listing assets, and publishing decisions
+
+## Known pre-submission checklist
+
+- [ ] Device/emulator QA pass (see QA-REPORT.md device steps)
+- [ ] Signed AAB built and `apksigner`-verified
+- [ ] Privacy policy URL published
+- [ ] Screenshots + feature graphic captured from the real app
+- [ ] Data safety form matches §Privacy above
+- [ ] versionCode bumped appropriately for each subsequent upload

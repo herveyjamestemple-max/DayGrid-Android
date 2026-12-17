@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Monochrome (themed icon) version: single-color silhouette. -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,30h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47.5,30h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M65,30h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M30,47.5h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47.5,47.5h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M65,47.5h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M30,65h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47.5,65h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M65,65h13v13h-13z"/>
+</vector>

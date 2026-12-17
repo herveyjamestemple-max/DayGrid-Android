@@ -11,3 +11,7 @@ captures/
 *.aab
 *.apks
 .env.local
+# Release signing — NEVER commit credentials or keystores
+keystore.properties
+*.jks
+*.keystore

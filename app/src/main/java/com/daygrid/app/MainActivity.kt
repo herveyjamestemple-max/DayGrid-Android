@@ -45,7 +45,6 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val themeSetting by settingsRepo.theme.collectAsStateWithLifecycle(initialValue = 0)
-            val language by settingsRepo.language.collectAsStateWithLifecycle(initialValue = "en")
             val animationsEnabled by settingsRepo.animationEnabled
                 .collectAsStateWithLifecycle(initialValue = true)
 
@@ -57,8 +56,18 @@ class MainActivity : AppCompatActivity() {
 
             // Persisted language -> per-app locales (recreates activity once
             // per change; guarded by comparing against the current value).
+            // IMPORTANT: no "en" placeholder here — using
+            // collectAsStateWithLifecycle(initialValue = "en") races on
+            // recreate: the placeholder fires setApplicationLocales(en)
+            // before DataStore emits the stored value, undoing the user's
+            // Filipino/Cebuano choice (verified on emulator, cycle 4).
+            var language by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(Unit) {
+                settingsRepo.language.collect { language = it }
+            }
             LaunchedEffect(language) {
-                val tags = when (language) {
+                val current = language ?: return@LaunchedEffect
+                val tags = when (current) {
                     "fil" -> "fil"
                     "ceb" -> "ceb"
                     else -> "en"

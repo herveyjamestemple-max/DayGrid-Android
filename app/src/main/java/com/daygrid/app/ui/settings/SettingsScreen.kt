@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -181,7 +182,9 @@ fun SettingsScreen(
                         2 to R.string.theme_dark
                     ).forEach { (value, labelRes) ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.setTheme(value) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
@@ -203,7 +206,9 @@ fun SettingsScreen(
                         "ceb" to R.string.language_cebuano
                     ).forEach { (tag, labelRes) ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { viewModel.setLanguage(tag) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
@@ -276,14 +281,20 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.clickable { viewModel.setWeekStart(1) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             RadioButton(
                                 selected = weekStart == 1,
                                 onClick = { viewModel.setWeekStart(1) }
                             )
                             Text(stringResource(R.string.week_start_monday))
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.clickable { viewModel.setWeekStart(0) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             RadioButton(
                                 selected = weekStart == 0,
                                 onClick = { viewModel.setWeekStart(0) }
