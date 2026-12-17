@@ -1,10 +1,12 @@
 package com.daygrid.app.ui.tasks
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daygrid.app.data.CategoryRepository
 import com.daygrid.app.data.Task
 import com.daygrid.app.data.TaskRepository
+import com.daygrid.app.notification.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -17,6 +19,7 @@ data class TaskListItem(
 )
 
 class TasksViewModel(
+    private val appContext: Context,
     private val taskRepo: TaskRepository,
     private val categoryRepo: CategoryRepository
 ) : ViewModel() {
@@ -46,12 +49,22 @@ class TasksViewModel(
     }
 
     fun archive(taskId: Long) {
-        viewModelScope.launch { taskRepo.setArchivedState(taskId, true) }
+        viewModelScope.launch {
+            taskRepo.setArchivedState(taskId, true)
+            ReminderScheduler.cancelTaskReminder(appContext, taskId)
+        }
     }
 
     fun save(task: Task) {
         viewModelScope.launch {
-            if (task.id == 0L) taskRepo.insert(task) else taskRepo.update(task)
+            val saved = if (task.id == 0L) {
+                val newId = taskRepo.insert(task)
+                task.copy(id = newId)
+            } else {
+                taskRepo.update(task)
+                task
+            }
+            ReminderScheduler.scheduleTaskReminder(appContext, saved)
         }
     }
 }

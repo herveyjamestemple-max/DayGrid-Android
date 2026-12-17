@@ -49,6 +49,7 @@ private data class OnboardingPage(
 @Composable
 fun OnboardingScreen(
     onFinished: (languageTag: String) -> Unit,
+    animateTransitions: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     // Language tags persisted by SettingsRepository / applied via AppCompat locales.
@@ -166,7 +167,14 @@ fun OnboardingScreen(
                 if (isLastPage) {
                     onFinished(selectedLanguage)
                 } else {
-                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    scope.launch {
+                        val target = pagerState.currentPage + 1
+                        if (animateTransitions) {
+                            pagerState.animateScrollToPage(target)
+                        } else {
+                            pagerState.scrollToPage(target)
+                        }
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)

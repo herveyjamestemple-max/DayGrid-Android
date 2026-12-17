@@ -107,4 +107,30 @@
     <string name="in_days">Sa %1$d ka adlaw</string>
     <string name="days_ago">%1$d ka adlaw ang milabay</string>
     <string name="error_invalid_time">Gamita ang 24-hour format HH:mm (pananglitan 09:30)</string>
+
+    <string name="reminders_channel_name">Mga Pahinumdom sa DayGrid</string>
+    <string name="reminders_channel_description">Mga pahinumdom alang sa mga batasan ug buluhaton</string>
+    <string name="reminder_habit_title">Pahinumdom sa Batasan</string>
+    <string name="reminder_habit_body">Oras na alang sa: %1$s</string>
+    <string name="reminder_task_title">Pahinumdom sa Buluhaton</string>
+    <string name="reminder_task_body">Takda: %1$s</string>
+    <string name="settings_exact_alarms">Eksaktong oras sa pahinumdom</string>
+    <string name="settings_exact_alarms_on">Gitugotan — motingog sa gitakdang oras</string>
+    <string name="settings_exact_alarms_off">Wala gitugoti — mahimong maulahi ang mga pahinumdom</string>
+    <string name="settings_exact_alarms_allow">Tugoti sa Mga Setting</string>
+    <string name="backup_export">I-export ang backup</string>
+    <string name="backup_import">I-import ang backup</string>
+    <string name="backup_last">Katapusang backup: %1$s</string>
+    <string name="backup_never">Wala pay na-export nga backup</string>
+    <string name="backup_export_success">Malampuson nga na-export ang backup</string>
+    <string name="backup_import_success">Malampuson nga na-import ang backup</string>
+    <string name="backup_import_failed">Napakyas ang pag-import: dili balido nga DayGrid backup file</string>
+    <string name="backup_failed">Napakyas ang backup. Palihug sulayi pag-usab.</string>
+    <string name="manage_categories">Dumala sa mga kategorya</string>
+    <string name="add_category">Dugangi og kategorya</string>
+    <string name="edit_category">Usba ang kategorya</string>
+    <string name="category_name_label">Ngalan sa kategorya</string>
+    <string name="delete_category_confirm">Tangtanga ang \'%1$s\'? Ang mga batasan ug buluhaton nga naggamit niini mahimong walay kategorya.</string>
+    <string name="previous_month">Miaging bulan</string>
+    <string name="next_month">Sunod nga bulan</string>
 </resources>

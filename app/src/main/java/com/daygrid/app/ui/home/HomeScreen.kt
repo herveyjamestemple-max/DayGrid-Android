@@ -248,7 +248,7 @@ fun DailySummaryCard(
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
                     androidx.compose.material3.LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
-                        progress = habitProgress,
+                        progress = { habitProgress },
                         color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                         trackColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer
                     )
@@ -273,7 +273,7 @@ fun DailySummaryCard(
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
                     androidx.compose.material3.LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
-                        progress = taskProgress,
+                        progress = { taskProgress },
                         color = androidx.compose.material3.MaterialTheme.colorScheme.secondary,
                         trackColor = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
                     )

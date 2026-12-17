@@ -30,18 +30,27 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.daygrid.app.R
+import com.daygrid.app.data.Habit
+import com.daygrid.app.data.Task
+import com.daygrid.app.ui.components.HabitFormDialog
 import com.daygrid.app.ui.components.SectionHeader
 import com.daygrid.app.ui.components.TaskCard
+import com.daygrid.app.ui.components.TaskFormDialog
 import com.daygrid.app.util.DateUtils
 import java.util.Calendar
 
@@ -55,7 +64,13 @@ fun CalendarScreen(
     val detail by viewModel.detail.collectAsStateWithLifecycle()
     val monthStart by viewModel.displayedMonth.collectAsStateWithLifecycle()
     val weekStartSetting by viewModel.weekStart.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
     val todayStart = DateUtils.getStartOfDay(System.currentTimeMillis())
+
+    var editingTask by remember { mutableStateOf<Task?>(null) }
+    var showTaskForm by remember { mutableStateOf(false) }
+    var editingHabit by remember { mutableStateOf<Habit?>(null) }
+    var showHabitForm by remember { mutableStateOf(false) }
 
     // Weekday header order follows the persisted week-start setting.
     val firstDay = if (weekStartSetting == 0) Calendar.SUNDAY else Calendar.MONDAY
@@ -90,7 +105,10 @@ fun CalendarScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconButton(onClick = { viewModel.previousMonth() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = stringResource(R.string.previous_month)
+                    )
                 }
                 Text(
                     text = "${DateUtils.getMonthName(DateUtils.getMonth(monthStart))} ${DateUtils.getYear(monthStart)}",
@@ -102,7 +120,10 @@ fun CalendarScreen(
                         Text(stringResource(R.string.today))
                     }
                     IconButton(onClick = { viewModel.nextMonth() }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.next_month)
+                        )
                     }
                 }
             }
@@ -151,6 +172,9 @@ fun CalendarScreen(
                                     ) else Modifier
                                 )
                                 .clickable { viewModel.select(day.date) }
+                                .semantics {
+                                    contentDescription = DateUtils.formatDate(day.date, 1)
+                                }
                                 .padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -183,7 +207,10 @@ fun CalendarScreen(
             } else {
                 detail.habits.forEach { item ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp)
+                            .clickable { editingHabit = item.habit; showHabitForm = true },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
@@ -216,11 +243,35 @@ fun CalendarScreen(
                     TaskCard(
                         task = task,
                         onToggle = { viewModel.toggleTask(task.id, !task.isCompleted) },
-                        onClick = { }
+                        onClick = { editingTask = task; showTaskForm = true }
                     )
                 }
             }
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+
+    if (showTaskForm) {
+        TaskFormDialog(
+            existing = editingTask,
+            categories = categories,
+            onDismiss = { showTaskForm = false },
+            onSave = { task ->
+                viewModel.saveTask(task)
+                showTaskForm = false
+            }
+        )
+    }
+
+    if (showHabitForm) {
+        HabitFormDialog(
+            existing = editingHabit,
+            categories = categories,
+            onDismiss = { showHabitForm = false },
+            onSave = { habit ->
+                viewModel.saveHabit(habit)
+                showHabitForm = false
+            }
+        )
     }
 }

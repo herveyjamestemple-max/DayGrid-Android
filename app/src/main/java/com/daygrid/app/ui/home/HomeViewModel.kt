@@ -1,10 +1,12 @@
 package com.daygrid.app.ui.home
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daygrid.app.data.HabitRepository
 import com.daygrid.app.data.Task
 import com.daygrid.app.data.TaskRepository
+import com.daygrid.app.notification.ReminderScheduler
 import com.daygrid.app.util.DateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
+    private val appContext: Context,
     private val habitRepo: HabitRepository,
     private val taskRepo: TaskRepository
 ) : ViewModel() {
@@ -46,11 +49,17 @@ class HomeViewModel(
     }
 
     fun archiveHabit(habitId: Long) {
-        viewModelScope.launch { habitRepo.setArchivedState(habitId, true) }
+        viewModelScope.launch {
+            habitRepo.setArchivedState(habitId, true)
+            ReminderScheduler.cancelHabitReminder(appContext, habitId)
+        }
     }
 
     fun archiveTask(taskId: Long) {
-        viewModelScope.launch { taskRepo.setArchivedState(taskId, true) }
+        viewModelScope.launch {
+            taskRepo.setArchivedState(taskId, true)
+            ReminderScheduler.cancelTaskReminder(appContext, taskId)
+        }
     }
 }
 

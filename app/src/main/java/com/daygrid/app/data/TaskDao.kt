@@ -28,6 +28,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     fun getTaskById(id: Long): Flow<Task?>
 
+    @Query("SELECT * FROM tasks ORDER BY updatedAt DESC")
+    fun getAllTasks(): Flow<List<Task>>
+
     @Query("SELECT * FROM tasks WHERE isCompleted = 0 AND isArchived = 0 ORDER BY dueDate ASC, priority DESC")
     fun getActiveTasks(): Flow<List<Task>>
 

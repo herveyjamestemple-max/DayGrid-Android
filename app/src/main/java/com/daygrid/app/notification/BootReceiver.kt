@@ -3,36 +3,41 @@ package com.daygrid.app.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequest
-import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
+import com.daygrid.app.DayGridApplication
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
- * Enqueues the unique periodic reminder work. Safe to call repeatedly:
- * [ExistingPeriodicWorkPolicy.KEEP] makes it a no-op when already scheduled.
- *
- * NOTE: 15 minutes is the shortest interval WorkManager allows for periodic
- * work. Precise reminder times will move to exact alarms in the reminders
- * stage; until then the worker checks reminder times in 15-minute windows.
+ * Recovery point for exact alarms, which do not survive reboot, app update,
+ * or timezone changes. Recomputes every reminder from the database.
  */
-internal fun scheduleReminderWork(context: Context) {
-    val reminderWork = PeriodicWorkRequest.Builder(NotificationWorker::class.java, 15, TimeUnit.MINUTES)
-        .setInitialDelay(15, TimeUnit.MINUTES)
-        .addTag("daygrid_reminder")
-        .build()
-
-    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-        "daygrid_reminder_work",
-        ExistingPeriodicWorkPolicy.KEEP,
-        reminderWork
-    )
-}
-
 class BootReceiver : BroadcastReceiver() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            scheduleReminderWork(context)
+        val action = intent.action ?: return
+        if (action != Intent.ACTION_BOOT_COMPLETED &&
+            action != Intent.ACTION_MY_PACKAGE_REPLACED &&
+            action != Intent.ACTION_TIMEZONE_CHANGED &&
+            action != Intent.ACTION_TIME_CHANGED
+        ) return
+
+        val appContext = context.applicationContext
+        val pendingResult = goAsync()
+        scope.launch {
+            try {
+                ReminderScheduler.rescheduleAll(
+                    appContext,
+                    DayGridApplication.getDatabase(appContext)
+                )
+            } catch (e: Exception) {
+                // Scheduling is retried on next app start (Application.onCreate).
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 }

@@ -281,7 +281,7 @@ fun TaskCard(
                 }
                 if (task.dueDate != null) {
                     Text(
-                        text = "Due: ${com.daygrid.app.util.DateUtils.formatDate(task.dueDate!!, 2)}",
+                        text = "Due: ${com.daygrid.app.util.DateUtils.formatDate(task.dueDate, 2)}",
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                         color = if (task.isOverdue()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                     )

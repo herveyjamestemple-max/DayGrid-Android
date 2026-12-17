@@ -1,10 +1,12 @@
 package com.daygrid.app.ui.habits
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daygrid.app.data.CategoryRepository
 import com.daygrid.app.data.Habit
 import com.daygrid.app.data.HabitRepository
+import com.daygrid.app.notification.ReminderScheduler
 import com.daygrid.app.util.DateUtils
 import com.daygrid.app.util.StreakCalculator
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +24,7 @@ data class HabitListItem(
 )
 
 class HabitsViewModel(
+    private val appContext: Context,
     private val habitRepo: HabitRepository,
     private val categoryRepo: CategoryRepository
 ) : ViewModel() {
@@ -62,12 +65,22 @@ class HabitsViewModel(
     }
 
     fun archive(habitId: Long) {
-        viewModelScope.launch { habitRepo.setArchivedState(habitId, true) }
+        viewModelScope.launch {
+            habitRepo.setArchivedState(habitId, true)
+            ReminderScheduler.cancelHabitReminder(appContext, habitId)
+        }
     }
 
     fun save(habit: Habit) {
         viewModelScope.launch {
-            if (habit.id == 0L) habitRepo.insert(habit) else habitRepo.update(habit)
+            val saved = if (habit.id == 0L) {
+                val newId = habitRepo.insert(habit)
+                habit.copy(id = newId)
+            } else {
+                habitRepo.update(habit)
+                habit
+            }
+            ReminderScheduler.scheduleHabitReminder(appContext, saved)
         }
     }
 }

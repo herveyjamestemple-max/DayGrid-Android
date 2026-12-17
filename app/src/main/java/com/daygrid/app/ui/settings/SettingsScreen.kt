@@ -28,9 +28,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,9 +41,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.daygrid.app.R
+import com.daygrid.app.notification.ReminderScheduler
 import com.daygrid.app.ui.components.SectionHeader
+import com.daygrid.app.util.DateUtils
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,9 +64,54 @@ fun SettingsScreen(
     val hapticFeedback by viewModel.hapticFeedback.collectAsStateWithLifecycle()
     val animationEnabled by viewModel.animationEnabled.collectAsStateWithLifecycle()
 
+    val lastBackup by viewModel.lastBackupTimestamp.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var showWipeConfirm by remember { mutableStateOf(false) }
     var permissionDeniedMessage by remember { mutableStateOf(false) }
+    var showCategories by remember { mutableStateOf(false) }
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                backupMessage = try {
+                    val json = viewModel.exportBackupJson()
+                    context.contentResolver.openOutputStream(uri)?.use {
+                        it.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: throw IllegalStateException("Could not open output stream")
+                    context.getString(R.string.backup_export_success)
+                } catch (e: Exception) {
+                    context.getString(R.string.backup_failed)
+                }
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val success = try {
+                    val bytes = context.contentResolver.openInputStream(uri)
+                        ?.readBytes()
+                        ?: throw IllegalStateException("Could not read file")
+                    val text = String(bytes, Charsets.UTF_8)
+                    viewModel.importBackup(text)
+                } catch (e: Exception) {
+                    false
+                }
+                backupMessage = context.getString(
+                    if (success) R.string.backup_import_success else R.string.backup_import_failed
+                )
+            }
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -68,6 +121,21 @@ fun SettingsScreen(
         } else {
             permissionDeniedMessage = true
         }
+    }
+
+    // Exact-alarm permission state (refreshes when returning from system settings).
+    var exactAlarmsAllowed by remember {
+        mutableStateOf(ReminderScheduler.canScheduleExactAlarms(context))
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                exactAlarmsAllowed = ReminderScheduler.canScheduleExactAlarms(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     fun onNotificationsToggle(enabled: Boolean) {
@@ -170,6 +238,34 @@ fun SettingsScreen(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                         )
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_exact_alarms),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (exactAlarmsAllowed) R.string.settings_exact_alarms_on
+                                    else R.string.settings_exact_alarms_off
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (exactAlarmsAllowed) MaterialTheme.colorScheme.onSurfaceVariant
+                                else MaterialTheme.colorScheme.error
+                            )
+                        }
+                        if (!exactAlarmsAllowed) {
+                            TextButton(onClick = {
+                                context.startActivity(ReminderScheduler.exactAlarmSettingsIntent(context))
+                            }) {
+                                Text(stringResource(R.string.settings_exact_alarms_allow))
+                            }
+                        }
+                    }
                 }
             }
 
@@ -225,20 +321,64 @@ fun SettingsScreen(
                 }
             }
 
+            item(key = "categories-header") {
+                SectionHeader(title = stringResource(R.string.manage_categories))
+            }
+            item(key = "categories") {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    OutlinedButton(
+                        onClick = { showCategories = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.manage_categories))
+                    }
+                }
+            }
+
             item(key = "data-header") {
                 SectionHeader(title = stringResource(R.string.settings_backup_restore))
             }
             item(key = "backup") {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.settings_backup_restore))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                val fileName = "daygrid-backup-" +
+                                    DateUtils.formatDate(System.currentTimeMillis(), 2) + ".json"
+                                exportLauncher.launch(fileName)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.backup_export))
+                        }
+                        OutlinedButton(
+                            onClick = { importLauncher.launch(arrayOf("*/*")) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.backup_import))
+                        }
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = stringResource(R.string.settings_backup_soon),
+                        text = if (lastBackup > 0L) {
+                            stringResource(
+                                R.string.backup_last,
+                                DateUtils.formatDateTime(lastBackup, 2, true)
+                            )
+                        } else {
+                            stringResource(R.string.backup_never)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    backupMessage?.let { message ->
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
             item(key = "wipe") {
@@ -274,6 +414,16 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+
+    if (showCategories) {
+        CategoriesDialog(
+            categories = categories,
+            onDismiss = { showCategories = false },
+            onAdd = { name, colorHex -> viewModel.addCategory(name, colorHex) },
+            onUpdate = { category -> viewModel.updateCategory(category) },
+            onDelete = { category -> viewModel.deleteCategory(category) }
+        )
     }
 
     if (showWipeConfirm) {

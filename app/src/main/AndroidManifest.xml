@@ -3,8 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Exact reminder alarms (API 31+ requires user-granted special access;
+         deliberately NOT using USE_EXACT_ALARM, which is for alarm-clock apps). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -32,18 +33,26 @@
             </intent-filter>
         </activity>
 
-        <!-- Notification receiver for boot completion -->
+        <!-- Recovery: recomputes exact alarms after reboot / update / clock or
+             timezone changes (alarms themselves do not survive these events). -->
         <receiver
             android:name=".notification.BootReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_CHANGED" />
             </intent-filter>
         </receiver>
 
-        <!-- NotificationWorker is a WorkManager CoroutineWorker, scheduled
-             programmatically — it is intentionally NOT declared here. -->
+        <!-- Exact-alarm target. Explicit intents only (own PendingIntents),
+             so it stays non-exported. -->
+        <receiver
+            android:name=".notification.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
 
     </application>
 

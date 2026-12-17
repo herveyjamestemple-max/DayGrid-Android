@@ -45,7 +45,7 @@ import com.daygrid.app.data.Task
 import com.daygrid.app.util.DateUtils
 import java.util.Calendar
 
-private val HABIT_COLORS = listOf(
+internal val HABIT_COLORS = listOf(
     "#157347", "#1E88E5", "#E53935", "#FB8C00",
     "#8E24AA", "#00897B", "#5E35B1", "#757575"
 )

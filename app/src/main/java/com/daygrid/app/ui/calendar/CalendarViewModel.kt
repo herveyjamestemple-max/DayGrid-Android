@@ -1,12 +1,15 @@
 package com.daygrid.app.ui.calendar
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.daygrid.app.data.CategoryRepository
 import com.daygrid.app.data.Habit
 import com.daygrid.app.data.HabitRepository
 import com.daygrid.app.data.SettingsRepository
 import com.daygrid.app.data.Task
 import com.daygrid.app.data.TaskRepository
+import com.daygrid.app.notification.ReminderScheduler
 import com.daygrid.app.util.DateUtils
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,8 +46,10 @@ data class DayDetail(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
+    private val appContext: Context,
     private val habitRepo: HabitRepository,
     private val taskRepo: TaskRepository,
+    private val categoryRepo: CategoryRepository,
     settingsRepo: SettingsRepository
 ) : ViewModel() {
 
@@ -145,5 +150,32 @@ class CalendarViewModel(
 
     fun toggleTask(taskId: Long, completed: Boolean) {
         viewModelScope.launch { taskRepo.setCompletionState(taskId, completed) }
+    }
+
+    val categories = categoryRepo.getAllCategories()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun saveTask(task: Task) {
+        viewModelScope.launch {
+            val saved = if (task.id == 0L) {
+                task.copy(id = taskRepo.insert(task))
+            } else {
+                taskRepo.update(task)
+                task
+            }
+            ReminderScheduler.scheduleTaskReminder(appContext, saved)
+        }
+    }
+
+    fun saveHabit(habit: Habit) {
+        viewModelScope.launch {
+            val saved = if (habit.id == 0L) {
+                habit.copy(id = habitRepo.insert(habit))
+            } else {
+                habitRepo.update(habit)
+                habit
+            }
+            ReminderScheduler.scheduleHabitReminder(appContext, saved)
+        }
     }
 }

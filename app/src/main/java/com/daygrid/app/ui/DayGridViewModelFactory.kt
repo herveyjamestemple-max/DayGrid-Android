@@ -34,12 +34,14 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
-        HomeViewModel::class.java -> HomeViewModel(habitRepo, taskRepo) as T
-        HabitsViewModel::class.java -> HabitsViewModel(habitRepo, categoryRepo) as T
-        TasksViewModel::class.java -> TasksViewModel(taskRepo, categoryRepo) as T
-        CalendarViewModel::class.java -> CalendarViewModel(habitRepo, taskRepo, settingsRepo) as T
+        HomeViewModel::class.java -> HomeViewModel(appContext, habitRepo, taskRepo) as T
+        HabitsViewModel::class.java -> HabitsViewModel(appContext, habitRepo, categoryRepo) as T
+        TasksViewModel::class.java -> TasksViewModel(appContext, taskRepo, categoryRepo) as T
+        CalendarViewModel::class.java ->
+            CalendarViewModel(appContext, habitRepo, taskRepo, categoryRepo, settingsRepo) as T
         StatisticsViewModel::class.java -> StatisticsViewModel(habitRepo, taskRepo) as T
-        SettingsViewModel::class.java -> SettingsViewModel(settingsRepo, categoryRepo, db) as T
+        SettingsViewModel::class.java ->
+            SettingsViewModel(appContext, settingsRepo, categoryRepo, db) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

@@ -107,4 +107,30 @@
     <string name="in_days">Sa %1$d araw</string>
     <string name="days_ago">%1$d araw ang nakalipas</string>
     <string name="error_invalid_time">Gamitin ang 24-hour format HH:mm (hal. 09:30)</string>
+
+    <string name="reminders_channel_name">Mga Paalala ng DayGrid</string>
+    <string name="reminders_channel_description">Mga paalala para sa mga gawi at gawain</string>
+    <string name="reminder_habit_title">Paalala ng Gawi</string>
+    <string name="reminder_habit_body">Oras na para sa: %1$s</string>
+    <string name="reminder_task_title">Paalala ng Gawain</string>
+    <string name="reminder_task_body">Takda: %1$s</string>
+    <string name="settings_exact_alarms">Eksaktong oras ng paalala</string>
+    <string name="settings_exact_alarms_on">Pinapayagan — tumutunog sa itinakdang oras</string>
+    <string name="settings_exact_alarms_off">Hindi pinapayagan — maaaring maantala ang mga paalala</string>
+    <string name="settings_exact_alarms_allow">Payagan sa Mga Setting</string>
+    <string name="backup_export">I-export ang backup</string>
+    <string name="backup_import">I-import ang backup</string>
+    <string name="backup_last">Huling backup: %1$s</string>
+    <string name="backup_never">Wala pang na-export na backup</string>
+    <string name="backup_export_success">Matagumpay na na-export ang backup</string>
+    <string name="backup_import_success">Matagumpay na na-import ang backup</string>
+    <string name="backup_import_failed">Nabigo ang pag-import: hindi valid na DayGrid backup file</string>
+    <string name="backup_failed">Nabigo ang backup. Subukan muli.</string>
+    <string name="manage_categories">Pamahalaan ang mga kategorya</string>
+    <string name="add_category">Magdagdag ng kategorya</string>
+    <string name="edit_category">I-edit ang kategorya</string>
+    <string name="category_name_label">Pangalan ng kategorya</string>
+    <string name="delete_category_confirm">Burahin ang \'%1$s\'? Mananatiling walang kategorya ang mga gawi at gawaing gumagamit nito.</string>
+    <string name="previous_month">Nakaraang buwan</string>
+    <string name="next_month">Susunod na buwan</string>
 </resources>

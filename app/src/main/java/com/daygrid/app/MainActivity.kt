@@ -46,6 +46,8 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val themeSetting by settingsRepo.theme.collectAsStateWithLifecycle(initialValue = 0)
             val language by settingsRepo.language.collectAsStateWithLifecycle(initialValue = "en")
+            val animationsEnabled by settingsRepo.animationEnabled
+                .collectAsStateWithLifecycle(initialValue = true)
 
             // Nullable onboarding state: null = still loading (show brand splash).
             var onboardingCompleted by remember { mutableStateOf<Boolean?>(null) }
@@ -83,6 +85,7 @@ class MainActivity : AppCompatActivity() {
                         false -> {
                             val scope = rememberCoroutineScope()
                             OnboardingScreen(
+                                animateTransitions = animationsEnabled,
                                 onFinished = { tag ->
                                     scope.launch {
                                         settingsRepo.setLanguage(tag)
