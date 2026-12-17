@@ -1,6 +1,7 @@
 package com.daygrid.app.ui.onboarding
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -115,7 +117,7 @@ fun OnboardingScreen(
             }
         }
 
-        // Page indicators
+        // Page indicators (decorative dots; pager itself is swipe/keyboard accessible)
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.Center
@@ -125,16 +127,13 @@ fun OnboardingScreen(
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
-                        .height(8.dp)
-                        .fillMaxWidth(0.02f)
-                ) {
-                    Text(
-                        text = if (selected) "●" else "○",
-                        color = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+                        .size(if (selected) 10.dp else 8.dp)
+                        .background(
+                            color = if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                            shape = androidx.compose.foundation.shape.CircleShape
+                        )
+                )
             }
         }
 

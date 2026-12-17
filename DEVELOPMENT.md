@@ -1,6 +1,6 @@
 # DayGrid Android — Development Document
 
-Last updated: 2026-12-17 (cycle 2) · Stages 1–5 complete incl. exact-alarm reminders, DB v2 migration, backup/restore, category manager; Stage 6 compile+unit green, device pass pending (no device/emulator). See ROADMAP.md and QA-REPORT.md.
+Last updated: 2026-12-17 (cycle 3) · Release candidate built (1.0.0-rc1, unsigned): debug+release+bundle green, 36/36 unit tests (incl. Robolectric real-SQLite persistence/backup tests), lint errors 0. Device runtime pass still pending (no device/emulator available). See ROADMAP.md and QA-REPORT.md.
 
 ## Build environment (verified 2026-12-17)
 

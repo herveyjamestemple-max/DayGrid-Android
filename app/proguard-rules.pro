@@ -1,26 +1,9 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# DayGrid release R8/ProGuard rules.
+# Conservative: prefer keeping reachable code over aggressive shrinking,
+# because serialization/Room rely on generated implementations.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
-# Room
+# Room — database implementation + entities are accessed reflectively by
+# Room's generated code paths.
 -keep class com.daygrid.app.data.** { *; }
 
 # Kotlin Coroutines
@@ -29,8 +12,22 @@
 # DataStore
 -keep class androidx.datastore.** { *; }
 
-# WorkManager
--keep class androidx.work.** { *; }
+# kotlinx.serialization (backup format). Generated serializers are reached
+# via explicit .serializer() calls in code, but keep the standard rules so
+# enum serializers and companion lookups survive shrinking/obfuscation.
+-if @kotlinx.serialization.Serializable class * {
+    public static kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclassmembers class <1> {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class com.daygrid.app.data.** {
+    *** Companion;
+}
+-keepclassmembers class com.daygrid.app.data.** {
+    public static ** INSTANCE;
+}
+-dontnote kotlinx.serialization.**
 
-# Coil
--keep class io.coil-kt.** { *; }
+# Keep attributes useful for Room/schema tooling at runtime.
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations

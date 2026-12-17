@@ -118,6 +118,7 @@ private fun TimeField(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HabitFormDialog(
     existing: Habit?,
@@ -196,7 +197,11 @@ fun HabitFormDialog(
                 }
                 if (scheduleType == Habit.ScheduleType.CUSTOM) {
                     // Order Mon..Sun; internal indices stay 0=Sunday..6=Saturday.
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // FlowRow wraps on narrow screens instead of overflowing.
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         listOf(1, 2, 3, 4, 5, 6, 0).forEach { dayIndex ->
                             val selected = dayIndex in customDays
                             FilterChip(

@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -174,7 +176,11 @@ fun HabitCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Completion indicator
+            val habitStateDesc = stringResource(
+                if (isCompleted) R.string.habit_completed_desc else R.string.habit_pending_desc
+            )
             androidx.compose.material3.Checkbox(
+                modifier = Modifier.semantics { contentDescription = habitStateDesc },
                 checked = isCompleted,
                 onCheckedChange = { _ -> onToggle() },
                 colors = androidx.compose.material3.CheckboxDefaults.colors(
@@ -243,7 +249,11 @@ fun TaskCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val taskStateDesc = stringResource(
+                if (task.isCompleted) R.string.task_completed_desc else R.string.task_pending_desc
+            )
             androidx.compose.material3.Checkbox(
+                modifier = Modifier.semantics { contentDescription = taskStateDesc },
                 checked = task.isCompleted,
                 onCheckedChange = { _ -> onToggle() }
             )

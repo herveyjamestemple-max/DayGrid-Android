@@ -56,6 +56,9 @@ interface HabitDao {
 
     @Query("UPDATE habits SET isArchived = :isArchived, updatedAt = :updatedAt WHERE id = :id")
     suspend fun setArchivedState(id: Long, isArchived: Boolean, updatedAt: Long): Int
+
+    @Query("DELETE FROM habits")
+    suspend fun deleteAll()
 }
 
 class HabitWithCategory(

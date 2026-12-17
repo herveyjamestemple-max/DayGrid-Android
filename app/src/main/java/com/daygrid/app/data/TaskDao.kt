@@ -76,6 +76,9 @@ interface TaskDao {
 
     @Query("SELECT COUNT(*) FROM tasks WHERE isCompleted = 1 AND isArchived = 0")
     fun getCompletedTaskCountFlow(): Flow<Int>
+
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAll()
 }
 
 class TaskWithCategory(

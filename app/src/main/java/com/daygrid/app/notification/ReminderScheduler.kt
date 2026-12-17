@@ -44,7 +44,11 @@ object ReminderScheduler {
         return alarmManager?.canScheduleExactAlarms() ?: false
     }
 
-    /** Intent that opens the system exact-alarm setting for this app (API 31+). */
+    /** Intent that opens the system exact-alarm setting for this app (API 31+).
+     *  Callers only invoke this when exact alarms are unavailable, which on
+     *  API < 31 cannot happen (canScheduleExactAlarms() returns true there,
+     *  so the Settings button that starts this intent is never shown). */
+    @android.annotation.SuppressLint("InlinedApi")
     fun exactAlarmSettingsIntent(context: Context): Intent =
         Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
             data = android.net.Uri.parse("package:${context.packageName}")

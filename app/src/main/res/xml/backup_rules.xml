@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android 12 Auto Backup (fullBackupContent).
+     Includes the Room database (with WAL sidecars) and the DataStore
+     preferences file at its real location: files/datastore/<name>.preferences_pb.
+     (The previous sharedpref paths did not exist — settings would have been lost.) -->
 <full-backup-content>
     <include domain="database" path="daygrid.db" />
-    <include domain="sharedpref" path="daygrid_preferences.xml" />
-    <include domain="sharedpref" path="datastore_preferences.preferences_pb" />
+    <include domain="database" path="daygrid.db-wal" />
+    <include domain="database" path="daygrid.db-shm" />
+    <include domain="file" path="datastore/daygrid_settings.preferences_pb" />
 </full-backup-content>

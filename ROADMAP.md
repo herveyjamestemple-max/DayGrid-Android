@@ -46,19 +46,28 @@ Last updated: 2026-12-17
       semantics with formatted dates
 - [ ] Full TalkBack pass + rotation test (needs device/emulator)
 
-## Stage 6 — Stability and optimization 🔄 in progress
-- [x] `assembleDebug` green; `testDebugUnitTest` green (27 tests)
+## Stage 6 — Stability and optimization ✅ (device pass pending)
+- [x] `assembleDebug` green; `testDebugUnitTest` green (**36 tests**: DateUtils 7,
+      StreakCalculator 9, ReminderTimeCalculator 11, BackupData 5, Robolectric 4)
+- [x] **Robolectric real-SQLite tests**: file-backed DB close/reopen persistence,
+      backup export→wipe→import round trip, malformed/future-version import
+      atomicity (DB intact), orphan-FK cleanup — all passing on JVM
 - [x] Streak/date/reminder logic unit-tested; DST-safe day stepping
 - [x] **Database v2**: schema export enabled, `fallbackToDestructiveMigration`
       removed, MIGRATION_1_2 (two indexes) verified offline against exported
       schemas with SQLite row-preservation check; schemas committed
 - [x] Instrumented tests written (DAO persistence ×5, MigrationTest×1) +
       schemas in androidTest assets; compile-verified via assembleDebugAndroidTest
+- [x] Lint: initial run found 46 errors — all fixed (NewApi → values-v27 themes,
+      MissingTranslation → dead strings removed + used strings translated fil/ceb,
+      backup-rule DataStore paths corrected, unused colors/strings pruned)
+- [x] Dependencies audited: **Coil removed** (unused), WorkManager removed (cycle 2);
+      release APK 2.6 MB (R8 minify+shrink on)
 - [ ] Run instrumented tests on device/emulator (blocked: none available)
 - [ ] Device runtime pass: navigation, persistence across relaunch, rotation,
       notification permission flow, exact-alarm delivery after reboot
-- [ ] Prune unused dependencies (Coil currently unused; material-icons-extended
-      size audit) — decision needed before release hardening
+- [ ] Release signing (upload keystore) before Play upload — unsigned RC artifacts
+      currently in app/build/outputs (apk 2.6 MB, aab 5.2 MB)
 
 ## Stage 7 — Future expansion
 - [x] Backup/restore: versioned JSON export/import via SAF (validated before

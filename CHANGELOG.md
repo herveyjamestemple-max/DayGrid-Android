@@ -1,5 +1,46 @@
 # Changelog — DayGrid Android
 
+## 2026-12-17 (cycle 3) — Final QA, lint cleanup, Robolectric verification, release candidate
+
+### Audit fixes
+- **Backup restore atomicity**: import now deletes + inserts inside ONE Room
+  transaction (previously `clearAllTables()` committed the wipe before the
+  transaction, so a failed insert could leave an empty database). Added
+  `deleteAll()` DAO queries (Category/Habit/HabitCompletion/Task).
+- **Auto Backup paths**: backup_rules/data_extraction_rules pointed at
+  non-existent SharedPreferences paths; corrected to the real DataStore file
+  (`file/datastore/daygrid_settings.preferences_pb`) + DB WAL sidecars.
+  Cloud backup remains excluded (local-first privacy); device-transfer included.
+- **Home summary semantics**: "Today's Summary" task progress now uses today's
+  due tasks (was mixing all-time completed/active counts).
+- **Lint (46 errors → 0)**: `windowLightNavigationBar` moved to values-v27 /
+  values-night-v27 themes; 30 dead strings deleted; used strings translated
+  (fil/ceb: weekly/monthly completion, consistency, backup/restore, tabs,
+  delete-all confirm, permission text, week-start days); 25 unused colors
+  pruned from light+night; `@SuppressLint(InlinedApi)` on the exact-alarm
+  settings intent (unreachable pre-31); obsolete SDK guard removed.
+- **Accessibility**: habit/task checkbox state descriptions (localized via
+  string resources), calendar day-cell semantics, localized prev/next month.
+- **Overflow fix**: habit custom-days chips now in a FlowRow (wrap on narrow screens).
+- **Onboarding pager**: indicator dots rebuilt as real dp circles (was a
+  fractional-width hack with text glyphs).
+
+### Dependencies
+- **Coil removed** (zero usages), WorkManager already removed (cycle 2).
+
+### Verification (cycle 3)
+- **Robolectric JVM tests (real SQLite)** ×4: file DB close/reopen persistence,
+  backup export→wipe→import round trip, malformed + future-version import
+  leaves DB intact, orphan-FK import cleanup + default reseed.
+- BackupData wire-format tests ×5 (round trip, unknown-field tolerance,
+  empty object, malformed/wrong-type rejection).
+- Total unit tests: **36/36 passing**. `lintDebug` clean of errors.
+- **Release candidate**: `versionName 1.0.0-rc1`, R8 minify + shrink on with
+  updated proguard rules → `app-release-unsigned.apk` (2.6 MB) and
+  `app-release.aab` (5.2 MB). Unsigned: a signing keystore is required
+  before Play upload (none exists in the project, by design).
+- Still no device/emulator: instrumented tests compile-verified only.
+
 ## 2026-12-17 (cycle 2) — Exact reminders, DB v2 migration, backup/restore, categories, calendar editing
 
 ### Priority 1 — Exact reminders (AlarmManager replaces WorkManager polling)

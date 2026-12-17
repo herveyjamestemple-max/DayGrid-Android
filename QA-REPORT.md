@@ -22,6 +22,11 @@ Last updated: 2026-12-17
 | Exact reminders (cycle 2) | `gradlew assembleDebug testDebugUnitTest` | ✅ BUILD SUCCESSFUL — 27/27 unit tests (incl. ReminderTimeCalculator ×11) |
 | DB migration v1→v2 (offline) | Python/sqlite3 replay of schema 1.json + MIGRATION_1_2 vs schema 2.json | ✅ rows preserved; both index DDLs match Room-generated definitions |
 | Instrumented tests compile | `gradlew assembleDebugAndroidTest` | ✅ (compiles; NOT executed — no device/emulator) |
+| Lint (cycle 3, first run) | `gradlew lintDebug` | ❌ 46 errors found (NewApi ×2, MissingTranslation ×44) — all fixed |
+| Lint (cycle 3, final) | `gradlew lintDebug` (in full suite) | ✅ no errors (warnings: version-available notices, ModifierParameter style) |
+| Robolectric persistence (cycle 3) | `testDebugUnitTest` RobolectricPersistenceTest | ✅ 4/4 — file DB close/reopen, backup round trip, failed-import atomicity, orphan-FK cleanup (real SQLite on JVM) |
+| Backup wire format (cycle 3) | BackupDataTest | ✅ 5/5 — round trip, unknown-field tolerance, empty object, malformed rejection |
+| **Full suite (cycle 3)** | `assembleDebug assembleRelease bundleRelease testDebugUnitTest lintDebug` | ✅ BUILD SUCCESSFUL — **36/36 unit tests**, release APK 2.6 MB (unsigned), AAB 5.2 MB (unsigned) |
 
 Unit-test coverage includes: start-of-day normalization, month-boundary day
 addition, Monday/Sunday week starts, day differences, same-day checks,
@@ -61,10 +66,14 @@ reset, weekday habits across weekends, best-streak gaps.
    math, but has NOT been observed on a device this session.
 2. **No device/emulator runtime test yet**: navigation back-stack behavior,
    DataStore-on-first-launch flow, permission dialogs, rotation, relaunch
-   persistence, SAF backup/restore pickers, and instrumented tests
-   (written + compile-verified in app/src/androidTest) have not been
-   executed on Android. Compile + JVM tests + offline SQLite migration
-   replay only.
+   persistence, SAF backup/restore pickers, exact-alarm delivery, and
+   instrumented tests (written + compile-verified in app/src/androidTest)
+   have not been executed on Android. Mitigations completed in cycle 3:
+   Robolectric tests execute the real Room/SQLite stack on the JVM
+   (persistence across close/reopen, backup round trip + failure atomicity)
+   and the migration was replay-verified offline in SQLite. Remaining
+   device-only unknowns: Compose UI rendering/interaction, permission
+   system dialogs, alarm delivery timing, OEM battery behavior.
 3. **Database migrations**: destructive fallback REMOVED in cycle 2 (v2 +
    MIGRATION_1_2, schemas exported). Future schema changes MUST ship with a
    migration + MigrationTest case — the app now fails loudly instead of
@@ -75,9 +84,14 @@ reset, weekday habits across weekends, best-streak gaps.
    animated); there are few other animations in the app to gate.
 7. Deprecation warnings fixed in cycle 2 (`-opt-in`, progress lambdas,
    `packaging` DSL). Remaining known warnings: none blocking.
-8. Unused dependency candidate: Coil (no image loading in app) — audit
-   before release; APK size ~19.9 MB debug. kotlinx-serialization is now
+8. ~~Unused dependency candidate: Coil~~ — **removed in cycle 3** (zero
+   usages; release APK now 2.6 MB with R8). kotlinx-serialization is
    genuinely used (backup format + customDays JSON) with its compiler plugin.
+9. **Release artifacts are unsigned**: no signing keystore exists in the
+   project (by design — credentials must never be committed). Play upload
+   requires generating an upload key and signing the AAB; minified release
+   runtime (R8 + serialization/Room keep rules) is build-verified but not
+   yet device-verified — smoke-test the release APK on a device before upload.
 
 ## Next QA actions (need device or emulator)
 

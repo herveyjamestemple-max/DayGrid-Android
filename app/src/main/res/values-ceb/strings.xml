@@ -133,4 +133,18 @@
     <string name="delete_category_confirm">Tangtanga ang \'%1$s\'? Ang mga batasan ug buluhaton nga naggamit niini mahimong walay kategorya.</string>
     <string name="previous_month">Miaging bulan</string>
     <string name="next_month">Sunod nga bulan</string>
+    <string name="weekly_completion">Weekly Completion</string>
+    <string name="monthly_completion">Monthly Completion</string>
+    <string name="habit_consistency">Pagkamakanunayon sa Batasan</string>
+    <string name="settings_backup_restore">Backup ug Restore</string>
+    <string name="habits_tab">Mga Batasan</string>
+    <string name="tasks_tab">Mga Buluhaton</string>
+    <string name="settings_delete_all_confirm">Kini permanente nga motangtang sa matag batasan, buluhaton, pagkahuman, ug setting niining device. Dili kini mabawi.</string>
+    <string name="settings_notifications_permission">Ang mga notification nagkinahanglan sa imong pagtugot aron ipakita ang mga pahinumdom.</string>
+    <string name="week_start_monday">Lunes</string>
+    <string name="week_start_sunday">Dominggo</string>
+    <string name="habit_completed_desc">Gimarkahan nga nahuman ang batasan</string>
+    <string name="habit_pending_desc">Wala pa nahuman ang batasan</string>
+    <string name="task_completed_desc">Gimarkahan nga nahuman ang buluhaton</string>
+    <string name="task_pending_desc">Wala pa nahuman ang buluhaton</string>
 </resources>

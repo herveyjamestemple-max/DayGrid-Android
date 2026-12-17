@@ -46,15 +46,15 @@ fun TasksTabContent(
     val todayStart = DateUtils.getStartOfDay(System.currentTimeMillis())
 
     val overdue = items.filter {
-        !it.task.isCompleted && it.task.dueDate != null && it.task.dueDate!! < todayStart
+        !it.task.isCompleted && it.task.dueDate != null && it.task.dueDate < todayStart
     }
     val dueToday = items.filter {
         !it.task.isCompleted && it.task.dueDate != null &&
-            DateUtils.getStartOfDay(it.task.dueDate!!) == todayStart
+            DateUtils.getStartOfDay(it.task.dueDate) == todayStart
     }
     val upcoming = items.filter {
         !it.task.isCompleted && it.task.dueDate != null &&
-            DateUtils.getStartOfDay(it.task.dueDate!!) > todayStart
+            DateUtils.getStartOfDay(it.task.dueDate) > todayStart
     }
     val noDate = items.filter { !it.task.isCompleted && it.task.dueDate == null }
 

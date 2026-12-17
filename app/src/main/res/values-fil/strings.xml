@@ -133,4 +133,18 @@
     <string name="delete_category_confirm">Burahin ang \'%1$s\'? Mananatiling walang kategorya ang mga gawi at gawaing gumagamit nito.</string>
     <string name="previous_month">Nakaraang buwan</string>
     <string name="next_month">Susunod na buwan</string>
+    <string name="weekly_completion">Weekly Completion</string>
+    <string name="monthly_completion">Monthly Completion</string>
+    <string name="habit_consistency">Consistency ng Gawi</string>
+    <string name="settings_backup_restore">Backup at Restore</string>
+    <string name="habits_tab">Mga Gawi</string>
+    <string name="tasks_tab">Mga Gawain</string>
+    <string name="settings_delete_all_confirm">Permanenteng buburahin nito ang bawat gawi, gawain, pagkakatapos, at setting sa device na ito. Hindi ito mababawi.</string>
+    <string name="settings_notifications_permission">Kailangan ng iyong pahintulot ng mga notification para maipakita ang mga paalala.</string>
+    <string name="week_start_monday">Lunes</string>
+    <string name="week_start_sunday">Linggo</string>
+    <string name="habit_completed_desc">Minarkahan bilang natapos ang gawi</string>
+    <string name="habit_pending_desc">Hindi pa natatapos ang gawi</string>
+    <string name="task_completed_desc">Minarkahan bilang natapos ang gawain</string>
+    <string name="task_pending_desc">Hindi pa natatapos ang gawain</string>
 </resources>

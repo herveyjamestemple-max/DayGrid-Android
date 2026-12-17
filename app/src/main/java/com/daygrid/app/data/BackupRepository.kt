@@ -68,10 +68,15 @@ class BackupRepository(private val db: DayGridDatabase) {
             } else task
         }
 
-        // clearAllTables must run outside a transaction (it manages its own
-        // locking); the inserts themselves are transactional.
-        db.clearAllTables()
+        // Delete + insert inside ONE transaction: if any insert fails, the
+        // rollback restores the pre-import database untouched. (The previous
+        // clearAllTables() approach committed the wipe before inserting, so a
+        // mid-restore failure could have left the database empty.)
         db.withTransaction {
+            db.habitCompletionDao().deleteAll()
+            db.habitDao().deleteAll()
+            db.taskDao().deleteAll()
+            db.categoryDao().deleteAll()
             if (data.categories.isNotEmpty()) db.categoryDao().insertAll(data.categories)
             if (cleanHabits.isNotEmpty()) db.habitDao().insertAll(cleanHabits)
             if (data.completions.isNotEmpty()) {

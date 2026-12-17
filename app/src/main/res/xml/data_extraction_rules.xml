@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ data extraction rules.
+     Cloud backup: excluded entirely (DayGrid is local-first; user data must
+     not silently leave the device). Device-to-device transfer: database +
+     DataStore preferences at their real paths. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="database" path="daygrid.db" />
+        <exclude domain="database" path="daygrid.db-wal" />
+        <exclude domain="database" path="daygrid.db-shm" />
+        <exclude domain="file" path="datastore/daygrid_settings.preferences_pb" />
         <exclude domain="sharedpref" path="daygrid_preferences.xml" />
-        <exclude domain="sharedpref" path="datastore_preferences.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="daygrid.db" />
-        <include domain="sharedpref" path="daygrid_preferences.xml" />
-        <include domain="sharedpref" path="datastore_preferences.preferences_pb" />
+        <include domain="database" path="daygrid.db-wal" />
+        <include domain="database" path="daygrid.db-shm" />
+        <include domain="file" path="datastore/daygrid_settings.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

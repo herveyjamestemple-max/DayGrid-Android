@@ -47,4 +47,7 @@ interface HabitCompletionDao {
 
     @Query("SELECT * FROM habit_completions WHERE date >= :startDate AND date <= :endDate ORDER BY date ASC")
     fun getCompletionsInRange(startDate: Long, endDate: Long): Flow<List<HabitCompletion>>
+
+    @Query("DELETE FROM habit_completions")
+    suspend fun deleteAll()
 }

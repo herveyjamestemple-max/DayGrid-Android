@@ -34,6 +34,9 @@ interface CategoryDao {
     @Query("DELETE FROM categories WHERE id = :id AND isDefault = 0")
     suspend fun deleteNonDefaultCategory(id: Long): Int
 
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
+
     @Query("SELECT COUNT(*) FROM categories WHERE id = :id")
     suspend fun categoryExists(id: Long): Int
 }

@@ -9,6 +9,7 @@
         <item name="android:navigationBarColor">@color/bg_primary</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- (already present above in this v31 copy) -->
 
         <!-- Android 12+ branded splash (icon: DayGrid 3x3 grid mark) -->
         <item name="android:windowSplashScreenBackground">@color/bg_primary</item>

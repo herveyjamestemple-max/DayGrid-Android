@@ -57,8 +57,6 @@ fun HomeScreen(
 ) {
     val todayHabits by viewModel.todayHabits.collectAsStateWithLifecycle(initialValue = emptyList())
     val todayTasks by viewModel.todayTasks.collectAsStateWithLifecycle(initialValue = emptyList())
-    val activeTaskCount by viewModel.activeTaskCount.collectAsStateWithLifecycle(initialValue = 0)
-    val completedTaskCount by viewModel.completedTaskCount.collectAsStateWithLifecycle(initialValue = 0)
 
     val scrollState = rememberLazyListState()
 
@@ -101,13 +99,14 @@ fun HomeScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Daily Summary Card (denominator = today's scheduled habits)
+            // Daily Summary Card — both denominators are TODAY's items, so the
+            // card honestly answers "how is today going" (real stored data).
             item {
                 DailySummaryCard(
                     activeHabits = todayHabits.size,
                     completedHabits = todayHabits.count { it.isCompleted },
-                    activeTasks = activeTaskCount,
-                    completedTasks = completedTaskCount
+                    activeTasks = todayTasks.size,
+                    completedTasks = todayTasks.count { it.isCompleted }
                 )
             }
 
