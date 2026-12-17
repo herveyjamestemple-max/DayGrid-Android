@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DayGrid</string>
+
+    <string name="onboarding_welcome">Maligayang pagdating sa DayGrid</string>
+    <string name="onboarding_organize">Ayusin ang iyong mga gawi at routine</string>
+    <string name="onboarding_tasks">Pamahalaan ang iyong araw-araw na gawain</string>
+    <string name="onboarding_progress">Unawain ang iyong progreso</string>
+    <string name="onboarding_start">Simulan gamitin ang DayGrid</string>
+    <string name="onboarding_skip">Laktawan</string>
+    <string name="onboarding_next">Susunod</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_habits">Mga Gawi</string>
+    <string name="nav_tasks">Mga Gawain</string>
+    <string name="nav_calendar">Kalendaryo</string>
+    <string name="nav_statistics">Istatistika</string>
+    <string name="nav_settings">Mga Setting</string>
+
+    <string name="today_summary">Buod ng araw na ito</string>
+    <string name="today_habits">Mga Gawi Ngayon</string>
+    <string name="today_tasks">Mga Gawain Ngayon</string>
+    <string name="no_habits_today">Walang gawing naka-schedule ngayon</string>
+    <string name="no_tasks_today">Walang gawaing nakatakda ngayon</string>
+    <string name="add_habit">Magdagdag ng Gawi</string>
+    <string name="add_task">Magdagdag ng Gawain</string>
+    <string name="view_all_habits">Tingnan Lahat ng Gawi</string>
+    <string name="view_all_tasks">Tingnan Lahat ng Gawain</string>
+
+    <string name="create_habit">Lumikha ng Gawi</string>
+    <string name="edit_habit">I-edit ang Gawi</string>
+    <string name="habit_name">Pangalan ng Gawi</string>
+    <string name="habit_description">Paglalarawan (opsyonal)</string>
+    <string name="habit_category">Kategorya</string>
+    <string name="habit_schedule">Iskedyul</string>
+    <string name="habit_reminder">Paalala</string>
+    <string name="habit_color">Kulay</string>
+    <string name="schedule_daily">Bawat Araw</string>
+    <string name="schedule_weekdays">Mga Araw ng Trabaho</string>
+    <string name="schedule_custom">Sariling Araw</string>
+    <string name="habit_completed">Natapos</string>
+    <string name="streak_days">%1$d araw na sunod-sunod</string>
+
+    <string name="create_task">Lumikha ng Gawain</string>
+    <string name="edit_task">I-edit ang Gawain</string>
+    <string name="task_title">Pamagat ng Gawain</string>
+    <string name="task_description">Paglalarawan (opsyonal)</string>
+    <string name="task_due_date">Takdang Petsa</string>
+    <string name="task_due_time">Oras</string>
+    <string name="task_priority">Prayoridad</string>
+    <string name="priority_low">Mababa</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_high">Mataas</string>
+    <string name="task_completed">Natapos</string>
+    <string name="task_pending">Naghihintay</string>
+
+    <string name="category_none">Wala</string>
+    <string name="calendar_title">Kalendaryo</string>
+    <string name="statistics_title">Istatistika</string>
+    <string name="today">Ngayon</string>
+    <string name="overdue">Naantala</string>
+    <string name="upcoming">Papating</string>
+    <string name="no_date">Walang petsa</string>
+    <string name="no_due_date">Walang takdang petsa</string>
+    <string name="clear_date">Burahin</string>
+    <string name="completed_section">Natapos</string>
+    <string name="no_habits_scheduled">Walang naka-schedule</string>
+    <string name="no_tasks_due">Walang gawaing nakatakda</string>
+
+    <string name="settings_title">Mga Setting</string>
+    <string name="settings_language">Wika</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_notifications">Mga Notification</string>
+    <string name="settings_reminders">Mga Paalala</string>
+    <string name="settings_week_start">Nagsisimula ang Linggo sa</string>
+    <string name="settings_about">Tungkol sa DayGrid</string>
+    <string name="theme_light">Maliwanag</string>
+    <string name="theme_dark">Madilim</string>
+    <string name="theme_system">System Default</string>
+    <string name="language_english">English</string>
+    <string name="language_filipino">Filipino</string>
+    <string name="language_cebuano">Cebuano</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_animations">Mga animation</string>
+    <string name="settings_delete_all">Burahin lahat ng datos</string>
+    <string name="settings_version">DayGrid 1.0.0</string>
+    <string name="settings_privacy_summary">Iniimbak lamang ng DayGrid ang iyong mga gawi, gawain, at progreso sa device na ito. Walang account, walang cloud sync, walang tracking.</string>
+
+    <string name="confirm_delete">Burahin</string>
+    <string name="cancel">Kanselahin</string>
+    <string name="save">I-save</string>
+    <string name="done">Tapos</string>
+    <string name="edit">I-edit</string>
+    <string name="archive">I-archive</string>
+
+    <string name="empty_habits">Wala pang gawi</string>
+    <string name="empty_habits_subtitle">Lumikha ng iyong unang gawi para magsimulang bumuo ng consistency</string>
+    <string name="empty_tasks">Wala pang gawain</string>
+    <string name="empty_tasks_subtitle">Magdagdag ng gawain para ayusin ang iyong araw</string>
+    <string name="empty_statistics">Wala pang datos na maipakita</string>
+
+    <string name="just_now">Kakakuha lang</string>
+    <string name="in_minutes">Sa %1$d min</string>
+    <string name="minutes_ago">%1$d min ang nakalipas</string>
+    <string name="in_hours">Sa %1$d oras</string>
+    <string name="hours_ago">%1$d oras ang nakalipas</string>
+    <string name="in_days">Sa %1$d araw</string>
+    <string name="days_ago">%1$d araw ang nakalipas</string>
+    <string name="error_invalid_time">Gamitin ang 24-hour format HH:mm (hal. 09:30)</string>
+</resources>

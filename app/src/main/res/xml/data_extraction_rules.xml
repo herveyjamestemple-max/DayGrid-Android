@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="daygrid.db" />
+        <exclude domain="sharedpref" path="daygrid_preferences.xml" />
+        <exclude domain="sharedpref" path="datastore_preferences.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="daygrid.db" />
+        <include domain="sharedpref" path="daygrid_preferences.xml" />
+        <include domain="sharedpref" path="datastore_preferences.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

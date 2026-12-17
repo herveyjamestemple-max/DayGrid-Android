@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DayGrid</string>
+
+    <string name="onboarding_welcome">Maayong pag-abot sa DayGrid</string>
+    <string name="onboarding_organize">Himusa ang imong mga batasan ug rutina</string>
+    <string name="onboarding_tasks">Dumala sa imong adlaw-adlaw nga buluhaton</string>
+    <string name="onboarding_progress">Sabta ang imong pag-uswag</string>
+    <string name="onboarding_start">Sugdi ang paggamit sa DayGrid</string>
+    <string name="onboarding_skip">Laktawan</string>
+    <string name="onboarding_next">Sunod</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_habits">Mga Batasan</string>
+    <string name="nav_tasks">Mga Buluhaton</string>
+    <string name="nav_calendar">Kalendaryo</string>
+    <string name="nav_statistics">Istatistika</string>
+    <string name="nav_settings">Mga Setting</string>
+
+    <string name="today_summary">Sumaryo sa karong adlawa</string>
+    <string name="today_habits">Mga Batasan Karong Adlawa</string>
+    <string name="today_tasks">Mga Buluhaton Karong Adlawa</string>
+    <string name="no_habits_today">Walay batasan nga naka-schedule karon</string>
+    <string name="no_tasks_today">Walay buluhaton nga takda karon</string>
+    <string name="add_habit">Dugangi og Batasan</string>
+    <string name="add_task">Dugangi og Buluhaton</string>
+    <string name="view_all_habits">Tan-awa ang Tanan nga Batasan</string>
+    <string name="view_all_tasks">Tan-awa ang Tanan nga Buluhaton</string>
+
+    <string name="create_habit">Paghimo og Batasan</string>
+    <string name="edit_habit">Usba ang Batasan</string>
+    <string name="habit_name">Ngalan sa Batasan</string>
+    <string name="habit_description">Deskripsyon (opsyonal)</string>
+    <string name="habit_category">Kategorya</string>
+    <string name="habit_schedule">Iskedyul</string>
+    <string name="habit_reminder">Pahinumdom</string>
+    <string name="habit_color">Kolor</string>
+    <string name="schedule_daily">Matag Adlaw</string>
+    <string name="schedule_weekdays">Mga Adlaw sa Trabaho</string>
+    <string name="schedule_custom">Kaugalingong Adlaw</string>
+    <string name="habit_completed">Nahuman</string>
+    <string name="streak_days">%1$d ka adlaw nga sunod-sunod</string>
+
+    <string name="create_task">Paghimo og Buluhaton</string>
+    <string name="edit_task">Usba ang Buluhaton</string>
+    <string name="task_title">Ulo sa Buluhaton</string>
+    <string name="task_description">Deskripsyon (opsyonal)</string>
+    <string name="task_due_date">Takdang Petsa</string>
+    <string name="task_due_time">Oras</string>
+    <string name="task_priority">Prayoridad</string>
+    <string name="priority_low">Ubos</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_high">Taas</string>
+    <string name="task_completed">Nahuman</string>
+    <string name="task_pending">Nagpaabot</string>
+
+    <string name="category_none">Wala</string>
+    <string name="calendar_title">Kalendaryo</string>
+    <string name="statistics_title">Istatistika</string>
+    <string name="today">Karon</string>
+    <string name="overdue">Naulahi</string>
+    <string name="upcoming">Umaabot</string>
+    <string name="no_date">Walay petsa</string>
+    <string name="no_due_date">Walay takdang petsa</string>
+    <string name="clear_date">Tangtanga</string>
+    <string name="completed_section">Nahuman</string>
+    <string name="no_habits_scheduled">Walay naka-schedule</string>
+    <string name="no_tasks_due">Walay buluhaton nga takda</string>
+
+    <string name="settings_title">Mga Setting</string>
+    <string name="settings_language">Pinulongan</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_notifications">Mga Notification</string>
+    <string name="settings_reminders">Mga Pahinumdom</string>
+    <string name="settings_week_start">Magsugod ang Semana sa</string>
+    <string name="settings_about">Bahin sa DayGrid</string>
+    <string name="theme_light">Hayag</string>
+    <string name="theme_dark">Ngitngit</string>
+    <string name="theme_system">System Default</string>
+    <string name="language_english">English</string>
+    <string name="language_filipino">Filipino</string>
+    <string name="language_cebuano">Cebuano</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_animations">Mga animation</string>
+    <string name="settings_delete_all">Tangtanga ang tanan nga datos</string>
+    <string name="settings_version">DayGrid 1.0.0</string>
+    <string name="settings_privacy_summary">Ang DayGrid nagtipig lamang sa imong mga batasan, buluhaton, ug pag-uswag niining device. Walay account, walay cloud sync, walay tracking.</string>
+
+    <string name="confirm_delete">Tangtanga</string>
+    <string name="cancel">Kansela</string>
+    <string name="save">Tipigi</string>
+    <string name="done">Nahuman</string>
+    <string name="edit">Usba</string>
+    <string name="archive">I-archive</string>
+
+    <string name="empty_habits">Wala pay batasan</string>
+    <string name="empty_habits_subtitle">Paghimo sa imong unang batasan aron magsugod sa pagtukod og consistency</string>
+    <string name="empty_tasks">Wala pay buluhaton</string>
+    <string name="empty_tasks_subtitle">Dugangi og buluhaton aron himuon ang imong adlaw</string>
+    <string name="empty_statistics">Wala pay datos nga ipakita</string>
+
+    <string name="just_now">Bag-o lang</string>
+    <string name="in_minutes">Sa %1$d min</string>
+    <string name="minutes_ago">%1$d min ang milabay</string>
+    <string name="in_hours">Sa %1$d ka oras</string>
+    <string name="hours_ago">%1$d ka oras ang milabay</string>
+    <string name="in_days">Sa %1$d ka adlaw</string>
+    <string name="days_ago">%1$d ka adlaw ang milabay</string>
+    <string name="error_invalid_time">Gamita ang 24-hour format HH:mm (pananglitan 09:30)</string>
+</resources>

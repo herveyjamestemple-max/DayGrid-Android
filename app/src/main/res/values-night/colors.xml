@@ -1,0 +1,45 @@
+<resources>
+    <!-- DayGrid Brand Colors (matching website: #157347) -->
+    <color name="daygrid_green">#2ECC71</color>
+    <color name="daygrid_green_dark">#27AE60</color>
+    <color name="daygrid_green_light">#1E3A2A</color>
+    <color name="daygrid_green_deep">#1A3A25</color>
+
+    <!-- Amber accent (matching website: #e8a33d) -->
+    <color name="daygrid_amber">#E8A33D</color>
+    <color name="daygrid_amber_light">#3A2E1A</color>
+
+    <!-- Dark Theme -->
+    <color name="bg_primary">#0A120E</color>
+    <color name="bg_secondary">#101A14</color>
+    <color name="bg_surface">#141F18</color>
+    <color name="bg_card">#18261E</color>
+    <color name="bg_input">#1A2820</color>
+
+    <color name="text_primary">#E8F2EC</color>
+    <color name="text_secondary">#A8C4B4</color>
+    <color name="text_muted">#7A9484</color>
+    <color name="text_on_primary">#0A120E</color>
+    <color name="text_on_surface">#E8F2EC</color>
+
+    <color name="border_light">#2A3D32</color>
+    <color name="border_muted">#22352A</color>
+
+    <color name="divider">#1E2D24</color>
+
+    <!-- Status Colors -->
+    <color name="success">#2ECC71</color>
+    <color name="success_bg">#1E3A2A</color>
+    <color name="warning">#E8A33D</color>
+    <color name="warning_bg">#3A2E1A</color>
+    <color name="error">#E74C3C</color>
+    <color name="error_bg">#3A1E1E</color>
+
+    <!-- Shadows -->
+    <color name="shadow_light">#000000</color>
+
+    <!-- Default Android colors -->
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

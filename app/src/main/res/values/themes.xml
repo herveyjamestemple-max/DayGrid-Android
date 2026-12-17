@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.DayGrid" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/daygrid_green</item>
+        <item name="colorPrimaryDark">@color/daygrid_green_dark</item>
+        <item name="colorAccent">@color/daygrid_amber</item>
+
+        <item name="android:colorBackground">@color/bg_primary</item>
+        <item name="android:statusBarColor">@color/bg_primary</item>
+        <item name="android:navigationBarColor">@color/bg_primary</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

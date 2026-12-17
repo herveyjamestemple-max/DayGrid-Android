@@ -1,0 +1,60 @@
+package com.daygrid.app.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.daygrid.app.data.HabitRepository
+import com.daygrid.app.data.Task
+import com.daygrid.app.data.TaskRepository
+import com.daygrid.app.util.DateUtils
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+class HomeViewModel(
+    private val habitRepo: HabitRepository,
+    private val taskRepo: TaskRepository
+) : ViewModel() {
+
+    val today = DateUtils.getStartOfDay(System.currentTimeMillis())
+
+    val todayHabits: Flow<List<HabitWithCompletion>> = combine(
+        habitRepo.getHabitsScheduledForDate(today),
+        habitRepo.getCompletionsForDate(today)
+    ) { habits, completions ->
+        val completionMap = completions.associateBy { it.habitId }
+        habits.map { habit ->
+            val completion = completionMap[habit.id]
+            HabitWithCompletion(habit, completion != null)
+        }
+    }
+
+    val todayTasks: Flow<List<Task>> = taskRepo.getTasksDueOnDate(today)
+
+    val activeTaskCount: Flow<Int> = taskRepo.observeActiveTaskCount()
+
+    val completedTaskCount: Flow<Int> = taskRepo.observeCompletedTaskCount()
+
+    val activeHabitCount: Flow<Int> = habitRepo.getActiveHabits().map { it.size }
+
+    fun toggleHabitCompletion(habitId: Long, completed: Boolean) {
+        viewModelScope.launch { habitRepo.setCompletion(habitId, today, completed) }
+    }
+
+    fun toggleTaskCompletion(taskId: Long, completed: Boolean) {
+        viewModelScope.launch { taskRepo.setCompletionState(taskId, completed) }
+    }
+
+    fun archiveHabit(habitId: Long) {
+        viewModelScope.launch { habitRepo.setArchivedState(habitId, true) }
+    }
+
+    fun archiveTask(taskId: Long) {
+        viewModelScope.launch { taskRepo.setArchivedState(taskId, true) }
+    }
+}
+
+data class HabitWithCompletion(
+    val habit: com.daygrid.app.data.Habit,
+    val isCompleted: Boolean
+)
