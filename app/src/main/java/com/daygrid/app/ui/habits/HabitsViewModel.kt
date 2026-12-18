@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -36,6 +37,9 @@ class HabitsViewModel(
     private val habitRepo: HabitRepository,
     private val categoryRepo: CategoryRepository
 ) : ViewModel() {
+
+    private val _isLoaded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val isLoaded: kotlinx.coroutines.flow.StateFlow<Boolean> = _isLoaded
 
     val habits: StateFlow<List<HabitListItem>> = combine(
         habitRepo.getActiveHabits(),
@@ -73,7 +77,8 @@ class HabitsViewModel(
                 completionDates = dates
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.onEach { _isLoaded.value = true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val archivedHabits: StateFlow<List<Habit>> = habitRepo.getArchivedHabits()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

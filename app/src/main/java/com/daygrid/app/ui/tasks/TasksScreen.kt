@@ -59,7 +59,8 @@ fun TasksTabContent(
     onToggle: (Task, Boolean) -> Unit,
     onClickTask: (Task) -> Unit,
     onAddFirst: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false
 ) {
     var showCompleted by remember { mutableStateOf(false) }
     val todayStart = DateUtils.getStartOfDay(System.currentTimeMillis())
@@ -119,7 +120,12 @@ fun TasksTabContent(
         }
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (items.isEmpty() && completedItems.isEmpty()) {
+        if (isLoading) {
+            com.daygrid.app.ui.components.ListSkeleton(
+                count = 4,
+                modifier = Modifier.weight(1f)
+            )
+        } else if (items.isEmpty() && completedItems.isEmpty()) {
             EmptyState(
                 icon = R.drawable.ic_task,
                 title = stringResource(

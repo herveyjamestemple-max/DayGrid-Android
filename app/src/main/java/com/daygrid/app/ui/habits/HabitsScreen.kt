@@ -101,10 +101,12 @@ fun HabitsScreen(
     }
 
     val habits by habitsViewModel.habits.collectAsStateWithLifecycle()
+    val habitsLoaded by habitsViewModel.isLoaded.collectAsStateWithLifecycle()
     val archivedHabits by habitsViewModel.archivedHabits.collectAsStateWithLifecycle()
     val categories by habitsViewModel.categories.collectAsStateWithLifecycle()
     val tasks by tasksViewModel.activeTasks.collectAsStateWithLifecycle()
     val completedTasks by tasksViewModel.completedTasks.collectAsStateWithLifecycle()
+    val tasksLoaded by tasksViewModel.isLoaded.collectAsStateWithLifecycle()
     val taskQuery by tasksViewModel.queryState.collectAsStateWithLifecycle()
     val taskSortMode by tasksViewModel.sortModeState.collectAsStateWithLifecycle()
 
@@ -171,7 +173,11 @@ fun HabitsScreen(
         }
     ) { padding ->
         if (segment == 0) {
-            if (habits.isEmpty()) {
+            if (!habitsLoaded) {
+                Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                    com.daygrid.app.ui.components.ListSkeleton(count = 4)
+                }
+            } else if (habits.isEmpty()) {
                 EmptyState(
                     icon = R.drawable.ic_habit,
                     title = stringResource(R.string.empty_habits),
@@ -328,7 +334,8 @@ fun HabitsScreen(
                 },
                 onClickTask = { task -> editingTask = task; showTaskForm = true },
                 onAddFirst = { editingTask = null; showTaskForm = true },
-                modifier = Modifier.fillMaxSize().padding(padding)
+                modifier = Modifier.fillMaxSize().padding(padding),
+                isLoading = !tasksLoaded
             )
         }
     }

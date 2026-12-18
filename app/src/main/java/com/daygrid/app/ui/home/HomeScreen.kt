@@ -58,6 +58,7 @@ fun HomeScreen(
     onAddTask: () -> Unit,
     onOpenGuide: () -> Unit = {}
 ) {
+    val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val todayHabits by viewModel.todayHabits.collectAsStateWithLifecycle(initialValue = emptyList())
     val todayTasks by viewModel.todayTasks.collectAsStateWithLifecycle(initialValue = emptyList())
     val overdueTasks by viewModel.overdueTasks.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -103,6 +104,11 @@ fun HomeScreen(
         // Scrollable content
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
 
+        if (!isLoaded) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                com.daygrid.app.ui.components.ListSkeleton(count = 4)
+            }
+        } else {
         LazyColumn(
             state = scrollState,
             modifier = Modifier.fillMaxSize(),
@@ -285,6 +291,7 @@ fun HomeScreen(
                     onViewStatistics = onNavigateToStatistics
                 )
             }
+        }
         }
     }
 }

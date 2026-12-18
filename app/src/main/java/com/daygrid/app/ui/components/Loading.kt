@@ -21,6 +21,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -87,9 +88,9 @@ fun CardSkeleton(height: androidx.compose.ui.unit.Dp = 72.dp, animate: Boolean =
 
 /** Vertical list of card skeletons (dashboard/lists initial loading). */
 @Composable
-fun ListSkeleton(count: Int = 4, animate: Boolean = true) {
+fun ListSkeleton(count: Int = 4, animate: Boolean = true, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .semantics { contentDescription = "Loading" },
         verticalArrangement = Arrangement.spacedBy(2.dp)

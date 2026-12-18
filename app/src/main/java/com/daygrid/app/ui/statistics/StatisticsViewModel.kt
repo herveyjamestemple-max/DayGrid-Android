@@ -10,6 +10,7 @@ import com.daygrid.app.util.StreakCalculator
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
 data class HabitStat(
@@ -36,6 +37,9 @@ class StatisticsViewModel(
     habitRepo: HabitRepository,
     taskRepo: TaskRepository
 ) : ViewModel() {
+
+    private val _isLoaded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val isLoaded: kotlinx.coroutines.flow.StateFlow<Boolean> = _isLoaded
 
     val stats: StateFlow<StatsUiState> = combine(
         habitRepo.getActiveHabits(),
@@ -114,5 +118,6 @@ class StatisticsViewModel(
                 at in DateUtils.getMonthStart(today)..today + 24 * 60 * 60 * 1000L
             }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
+    }.onEach { _isLoaded.value = true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 }

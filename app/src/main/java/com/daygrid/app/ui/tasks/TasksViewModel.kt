@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -31,6 +32,9 @@ class TasksViewModel(
     private val taskRepo: TaskRepository,
     private val categoryRepo: CategoryRepository
 ) : ViewModel() {
+
+    private val _isLoaded = MutableStateFlow(false)
+    val isLoaded: StateFlow<Boolean> = _isLoaded
 
     private val query = MutableStateFlow("")
     val queryState: StateFlow<String> = query
@@ -81,7 +85,8 @@ class TasksViewModel(
             )
             TaskSortMode.NEWEST -> filtered.sortedByDescending { it.task.createdAt }
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.onEach { _isLoaded.value = true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val completedTasks: StateFlow<List<TaskListItem>> = combine(
         combine(taskRepo.getCompletedTasks(), categoryRepo.getAllCategories(), subtaskCounts) { tasks, categories, counts ->

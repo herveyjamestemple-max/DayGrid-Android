@@ -64,7 +64,12 @@ fun StatisticsScreen(
             )
         }
     ) { padding ->
-        if (stats.perHabit.isEmpty() && stats.completedTaskCount == 0 && stats.totalCompletions == 0) {
+        val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
+        if (!isLoaded) {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                com.daygrid.app.ui.components.ListSkeleton(count = 3)
+            }
+        } else if (stats.perHabit.isEmpty() && stats.completedTaskCount == 0 && stats.totalCompletions == 0) {
             EmptyState(
                 icon = R.drawable.ic_statistics,
                 title = stringResource(R.string.empty_statistics),
