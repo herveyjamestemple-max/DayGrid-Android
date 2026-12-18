@@ -35,10 +35,21 @@
 ### Verification
 - App unit tests **71/71**, backend **9/9**, `lintDebug` clean, debug +
   unsigned release APK + AAB built.
+- Instrumented suite **10/10** on the API 34 emulator (DAO + all migrations).
 - Backend proxy verified end-to-end with a mock upstream (Android-free):
   health, forwarding with server-side Bearer key, 400 validation, 405, 413
   cap. **Live AI remains BLOCKED** (no `DAYGRID_AI_API_KEY` in this
   environment) and is not claimed as verified.
+
+### Final visual pass (emulator, light + dark)
+- Fixed: summary-card rows collided (missing `fillMaxWidth`), flat gray
+  empty-state icons (now brand-tinted in a primary-container circle),
+  white status bar in dark mode when the in-app theme differed from the
+  system theme (bar appearance now follows the actual theme; night themes
+  corrected), misleading "Provider connected" label (now "Backend endpoint
+  configured").
+- Screens inspected: Home, Habits, Tasks, task form, Calendar, Statistics,
+  Settings, Assistant, Help & Tips, in both themes.
 
 ## 2026-12-18 (2.0.0) — Premium transformation: brand identity, motion/loading, offline mode, AI groundwork
 

@@ -231,7 +231,7 @@
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Ibahagi ang konteksto ngayon</string>
     <string name="ai_context_desc">Isama ang mga gawain at gawi ngayon sa mga AI request para makasagot batay sa iyong araw. Ipinapadala lamang sa naka-configure na provider, kapag nagpadala ka ng mensahe.</string>
-    <string name="ai_status_configured">Nakakonekta ang provider</string>
+    <string name="ai_status_configured">Naka-configure ang backend endpoint</string>
     <string name="ai_status_not_configured">Hindi naka-configure</string>
     <string name="ai_prompt_today">Tulungan akong planuhin ang aking araw</string>
     <string name="ai_prompt_focus">Ano ang dapat kong pagtuunan ngayon?</string>

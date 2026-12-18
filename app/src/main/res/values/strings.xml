@@ -219,7 +219,7 @@
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Share today\'s context</string>
     <string name="ai_context_desc">Include today\'s tasks and habits in AI requests so answers can reference your day. Sent only to the configured provider, only when you send a message.</string>
-    <string name="ai_status_configured">Provider connected</string>
+    <string name="ai_status_configured">Backend endpoint configured</string>
     <string name="ai_status_not_configured">Not configured</string>
     <string name="ai_prompt_today">Help me plan my day</string>
     <string name="ai_prompt_focus">What should I focus on today?</string>

@@ -106,8 +106,21 @@ class MainActivity : AppCompatActivity() {
                 2 -> true
                 else -> null // system
             }
+            val resolvedDark = darkTheme ?: androidx.compose.foundation.isSystemInDarkTheme()
 
-            DayGridTheme(darkTheme = darkTheme) {
+            // Edge-to-edge: keep the system bars transparent and flip icon
+            // appearance to match the ACTUAL in-app theme (which can differ
+            // from the system setting when the user forces light/dark).
+            androidx.compose.runtime.SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !resolvedDark
+                    isAppearanceLightNavigationBars = !resolvedDark
+                }
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            }
+
+            DayGridTheme(darkTheme = resolvedDark) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

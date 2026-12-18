@@ -98,6 +98,9 @@ Last updated: 2026-12-17
 - [x] Real Conversational AI Assistant (Option A): `AiProvider` abstraction, `HttpAiProvider` (OpenAI-compatible), `UnconfiguredAiProvider`, database v4 (`ai_messages`), context-sharing opt-in setting, Assistant chat UI
 - [x] Help & Tips rename: static Guide renamed to "Help & Tips" and kept separate from AI
 - [x] Verification & Release: version 2.0.0 (code 3), unit tests **52/52 passing**, instrumented tests passed on emulator, unsigned release APK (2.7 MB) and AAB (5.4 MB) regenerated
+- [x] Secure AI backend completion: `backend/` proxy holds `DAYGRID_AI_API_KEY` server-side (zero credentials in APK/AAB), input validation, body cap, rate limiting, timeouts, safe logs; assistant markdown/timestamps/draft survival/error taxonomy; app unit **71/71**, backend **9/9**, instrumented **10/10**
+- [x] Final visual pass (light + dark): fixed summary-card spacing, branded empty-state icons, dark-mode system-bar appearance, honest backend status wording
+- [ ] **Live AI acceptance test** — BLOCKED: no 9Router API key configured in this environment (see AI-PROVIDERS.md)
 
 ## 1.1.0 cycle (branch `feature/1.1.0`, off `9e005ba`) ✅
 - [x] A: language chips only on last onboarding page; locale race fixed;
