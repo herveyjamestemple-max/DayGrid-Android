@@ -113,6 +113,42 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 Without it, the release assistant honestly reports "not configured".
 Debug builds keep the local emulator default.
 
+## Render Free (zero-cost) deployment path
+
+Verified against Render's documented free-tier limits (Dec 2026):
+
+| Limit | Value | Impact on DayGrid backend |
+|---|---|---|
+| RAM | 512 MB | Fine. Tiny JVM service (~60–100 MB RSS); `MaxRAMPercentage=75` caps heap safely. |
+| CPU | 0.1 | Fine. The proxy is I/O-bound (waiting on Gemini); JSON handling is trivial. JVM startup is slower (~5–15 s). |
+| Instance hours | 750 h/month per workspace | One service running all month ≈ 720 h, within the allowance. |
+| Spin down | after **15 min** without inbound traffic | **NOT 24/7.** First request after idle triggers a cold start (~30–60 s). |
+| HTTP response timeout | up to 100 minutes | Not a blocker (our read timeout is 60 s). |
+| HTTPS | automatic `https://<service>.onrender.com` | Satisfies HTTPS without buying a domain. |
+| Payment card | **not required** for the free tier | Matches the account holder's constraint. |
+
+Render Free compatibility conclusion: **technically compatible (memory,
+CPU, timeout, HTTPS, no card), but it sleeps.** It is acceptable as a
+zero-cost shared backend for occasional use, with a cold-start delay on
+the first message, and must never be described as 24/7.
+
+### Cold-start UX (honest)
+After 15 idle minutes the first Assistant message may fail with a timeout
+(the Android client waits up to 60 s) while Render wakes the service.
+Tapping **Retry** after the service is warm succeeds. No keep-alive pings
+are used, by policy.
+
+### Deploy steps (require the account holder)
+1. Push this repository to a GitHub (or GitLab) account (free).
+2. Create a Render account (free, no card) and connect the repository.
+3. Apply the Blueprint (`render.yaml`); set `DAYGRID_AI_API_KEY` in the dashboard.
+4. Optional shared-secret auth: set `DAYGRID_BACKEND_TOKEN` on Render and build
+   Android with `DAYGRID_AI_BACKEND_TOKEN` set to the same value.
+5. Copy the `https://<service>.onrender.com` URL and build:
+   `$env:DAYGRID_AI_PROXY_URL = "https://<service>.onrender.com"`.
+6. Test with a genuine Gemini request; then wait 20 minutes idle and observe
+   the cold-start behavior (documented above).
+
 ## Deploying (only with approval)
 
 ### Render

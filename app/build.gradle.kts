@@ -49,6 +49,13 @@ android {
             "String", "AI_MODEL",
             "\"${System.getenv("DAYGRID_AI_MODEL") ?: "gemini-3.8-flash"}\""
         )
+        // Optional abuse-friction shared secret for the backend proxy. This is
+        // NOT the Gemini key and is inherently extractable from a client; it
+        // must never hold provider credentials.
+        buildConfigField(
+            "String", "AI_BACKEND_TOKEN",
+            "\"${System.getenv("DAYGRID_AI_BACKEND_TOKEN") ?: ""}\""
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true

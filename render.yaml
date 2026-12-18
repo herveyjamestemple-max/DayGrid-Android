@@ -25,3 +25,7 @@ services:
         value: "30"
       - key: DAYGRID_MAX_BODY_BYTES
         value: "262144"
+      # Optional abuse-friction shared secret. If set, the Android build must
+      # be compiled with the same DAYGRID_AI_BACKEND_TOKEN. NOT a real secret.
+      - key: DAYGRID_BACKEND_TOKEN
+        sync: false

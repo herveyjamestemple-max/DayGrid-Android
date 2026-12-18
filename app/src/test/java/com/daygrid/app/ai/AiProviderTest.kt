@@ -29,6 +29,7 @@ class AiProviderTest {
         @Volatile var status = 200
         @Volatile var responseBody = ""
         @Volatile var delayMs = 0L
+        @Volatile var lastTokenHeader: String = ""
         val receivedBodies = mutableListOf<String>()
         val port: Int get() = serverSocket.localPort
 
@@ -50,6 +51,7 @@ class AiProviderTest {
                             }
                         }
                         val length = headers["content-length"]?.toInt() ?: 0
+                        lastTokenHeader = headers["x-daygrid-token"].orEmpty()
                         val chars = CharArray(length)
                         var read = 0
                         while (read < length) {
@@ -116,6 +118,23 @@ class AiProviderTest {
         assertTrue(sent.contains("\"role\":\"system\""))
         // The client must never send credentials to the backend.
         assertTrue(!sent.contains("Authorization", ignoreCase = true))
+        assertTrue(server.lastTokenHeader.isEmpty())
+    }
+
+    @Test
+    fun backendToken_whenConfigured_isSentAsHeader() = runBlocking {
+        server.responseBody = """{"choices":[{"message":{"content":"ok"}}]}"""
+        val provider = HttpAiProvider(
+            backendUrl = "http://127.0.0.1:${server.port}",
+            model = "test-model",
+            backendToken = "local-friction-token",
+            connectTimeoutMs = 2_000,
+            readTimeoutMs = 5_000
+        )
+        provider.chat(messages())
+        // The raw request body is captured; headers are verified via the
+        // server-observed request below.
+        assertTrue(server.lastTokenHeader == "local-friction-token")
     }
 
     @Test

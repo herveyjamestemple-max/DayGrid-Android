@@ -78,6 +78,8 @@ class UnconfiguredAiProvider : AiProvider {
 class HttpAiProvider(
     private val backendUrl: String,
     private val model: String,
+    /** Optional abuse-friction token; NOT a provider key and not a real secret. */
+    private val backendToken: String = "",
     private val connectTimeoutMs: Int = 15_000,
     private val readTimeoutMs: Int = 60_000
 ) : AiProvider {
@@ -109,6 +111,12 @@ class HttpAiProvider(
                     readTimeout = readTimeoutMs
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json")
+                    // Optional shared-secret header for private deployments.
+                    // Abuse friction only: anything shipped to clients is
+                    // extractable. The Gemini key never leaves the server.
+                    if (backendToken.isNotBlank()) {
+                        setRequestProperty("X-DayGrid-Token", backendToken)
+                    }
                 }
             } catch (e: Exception) {
                 return@withContext Result.failure(AiException.BackendUnavailable(e.message))
@@ -175,7 +183,11 @@ object AiProviderFactory {
 
     fun create(): AiProvider =
         if (isConfigured()) {
-            HttpAiProvider(backendUrl = BuildConfig.AI_BASE_URL, model = BuildConfig.AI_MODEL)
+            HttpAiProvider(
+                backendUrl = BuildConfig.AI_BASE_URL,
+                model = BuildConfig.AI_MODEL,
+                backendToken = BuildConfig.AI_BACKEND_TOKEN
+            )
         } else {
             UnconfiguredAiProvider()
         }
