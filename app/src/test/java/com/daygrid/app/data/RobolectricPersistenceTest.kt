@@ -144,4 +144,108 @@ class RobolectricPersistenceTest {
         assertTrue(db.categoryDao().getAllCategories().first().isNotEmpty())
         db.close()
     }
+
+    @Test
+    fun subtasks_crudAndCascadeDelete() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = TaskRepository(db.taskDao(), db.subtaskDao(), db)
+
+        val taskId = db.taskDao().insert(Task(title = "Plan trip"))
+        val a = repo.addSubtask(taskId, "Book flights")
+        val b = repo.addSubtask(taskId, "Book hotel")
+        repo.setSubtaskCompleted(a, true)
+
+        val subs = db.subtaskDao().getSubtasksForTask(taskId).first()
+        assertEquals(2, subs.size)
+        assertEquals(listOf("Book flights", "Book hotel"), subs.map { it.title })
+        assertTrue(subs[0].isCompleted)
+
+        // Deleting parent cascades to subtasks.
+        val task = db.taskDao().getTaskById(taskId).first()!!
+        db.taskDao().delete(task)
+        assertEquals(emptyList<Subtask>(), db.subtaskDao().getSubtasksForTask(taskId).first())
+        db.close()
+    }
+
+    @Test
+    fun recurringCompletion_generatesNextOccurrenceExactlyOnce() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = TaskRepository(db.taskDao(), db.subtaskDao(), db)
+
+        val due = com.daygrid.app.util.DateUtils.getStartOfDay(1_700_000_000_000L)
+        val taskId = db.taskDao().insert(
+            Task(title = "Weekly review", dueDate = due, recurrenceType = Task.RecurrenceType.WEEKLY, recurrenceInterval = 1)
+        )
+        repo.addSubtask(taskId, "Gather notes")
+        val doneSub = repo.addSubtask(taskId, "Already done bit")
+        repo.setSubtaskCompleted(doneSub, true)
+
+        val task = db.taskDao().getTaskById(taskId).first()!!
+        val next = repo.completeWithRecurrence(task)
+        assertTrue("next occurrence generated", next != null)
+        assertEquals(due + 7 * 24 * 60 * 60 * 1000L, next!!.dueDate)
+        assertEquals(false, next.isCompleted)
+
+        // Subtasks copied, reset to unchecked.
+        val nextSubs = db.subtaskDao().getSubtasksForTask(next.id).first()
+        assertEquals(2, nextSubs.size)
+        assertTrue(nextSubs.none { it.isCompleted })
+
+        // Exactly-once: completing the SAME (now completed) task again is a no-op.
+        assertEquals(null, repo.completeWithRecurrence(task))
+        assertEquals(2, db.taskDao().getAllTasks().first().size)
+        db.close()
+    }
+
+    @Test
+    fun oneShotCompletion_generatesNothing() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = TaskRepository(db.taskDao(), db.subtaskDao(), db)
+
+        val taskId = db.taskDao().insert(Task(title = "One shot", dueDate = 1_700_000_000_000L))
+        val task = db.taskDao().getTaskById(taskId).first()!!
+        assertEquals(null, repo.completeWithRecurrence(task))
+        assertEquals(1, db.taskDao().getAllTasks().first().size)
+        db.close()
+    }
+
+    @Test
+    fun backupRoundTrip_v2_preservesSubtasksAndRecurrence() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = TaskRepository(db.taskDao(), db.subtaskDao(), db)
+        val backupRepo = BackupRepository(db)
+
+        val taskId = db.taskDao().insert(
+            Task(title = "Monthly report", dueDate = 1_700_000_000_000L, recurrenceType = Task.RecurrenceType.MONTHLY, recurrenceInterval = 2)
+        )
+        repo.addSubtask(taskId, "Draft")
+        val exported = backupRepo.exportJson()
+        assertTrue(exported.contains("\"subtasks\""))
+
+        backupRepo.importJson("{}")
+        assertEquals(0, db.taskDao().getAllTasks().first().size)
+
+        backupRepo.importJson(exported)
+        val restored = db.taskDao().getAllTasks().first().single()
+        assertEquals(Task.RecurrenceType.MONTHLY, restored.recurrenceType)
+        assertEquals(2, restored.recurrenceInterval)
+        assertEquals(1, db.subtaskDao().getSubtasksForTask(restored.id).first().size)
+        db.close()
+    }
 }

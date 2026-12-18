@@ -31,6 +31,10 @@ data class Task(
     val dueDate: Long? = null, // Date at midnight
     val dueTime: String? = null, // HH:mm format
     val priority: Priority = Priority.NORMAL,
+    // 1.1.0: recurrence. NONE = one-shot. Completing a recurring task
+    // schedules the next occurrence (see TaskRepository.completeWithRecurrence).
+    val recurrenceType: RecurrenceType = RecurrenceType.NONE,
+    val recurrenceInterval: Int = 1, // e.g. every 2 weeks when WEEKLY
     val reminderEnabled: Boolean = false,
     val reminderTime: String? = null,
     val isCompleted: Boolean = false,
@@ -41,6 +45,10 @@ data class Task(
 ) {
     enum class Priority(val sortOrder: Int) {
         LOW(0), NORMAL(1), HIGH(2)
+    }
+
+    enum class RecurrenceType {
+        NONE, DAILY, WEEKLY, MONTHLY
     }
 
     fun isOverdue(): Boolean {

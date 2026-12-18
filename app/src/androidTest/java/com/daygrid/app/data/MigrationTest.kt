@@ -67,4 +67,59 @@ class MigrationTest {
 
         db.close()
     }
+
+    @Test
+    fun migrate2To3_preservesTasksAndAddsSubtasks() {
+        var db: SupportSQLiteDatabase = helper.createDatabase(testDbName, 2)
+        db.execSQL(
+            "INSERT INTO tasks (id, title, description, categoryId, dueDate, dueTime, priority, " +
+                "reminderEnabled, reminderTime, isCompleted, completedAt, isArchived, createdAt, updatedAt) " +
+                "VALUES (1, 'Legacy', '', NULL, NULL, NULL, 1, 0, NULL, 0, NULL, 0, 0, 0)"
+        )
+        db.close()
+
+        db = helper.runMigrationsAndValidate(testDbName, 3, true, MIGRATION_2_3)
+
+        // Recurrence defaults applied to the pre-existing row.
+        val cursor = db.query("SELECT title, recurrenceType, recurrenceInterval FROM tasks")
+        assertTrue(cursor.moveToFirst())
+        assertEquals("Legacy", cursor.getString(0))
+        assertEquals("NONE", cursor.getString(1))
+        assertEquals(1, cursor.getInt(2))
+        cursor.close()
+
+        // Subtasks table exists and FK cascade works.
+        db.execSQL(
+            "INSERT INTO subtasks (taskId, title, isCompleted, sortOrder, createdAt, updatedAt) " +
+                "VALUES (1, 'part', 0, 0, 0, 0)"
+        )
+        db.execSQL("DELETE FROM tasks WHERE id = 1")
+        val subCursor = db.query("SELECT COUNT(*) FROM subtasks")
+        assertTrue(subCursor.moveToFirst())
+        assertEquals(0, subCursor.getInt(0))
+        subCursor.close()
+
+        db.close()
+    }
+
+    @Test
+    fun migrate1To3_chainPreservesData() {
+        var db: SupportSQLiteDatabase = helper.createDatabase(testDbName, 1)
+        db.execSQL(
+            "INSERT INTO habits (name, description, iconName, colorHex, scheduleType, " +
+                "customScheduleDays, startDate, reminderEnabled, reminderTime, targetCount, isActive, " +
+                "isArchived, createdAt, updatedAt) VALUES ('Read', '', 'check_circle', '#157347', " +
+                "'DAILY', '', 1000, 0, '09:00', 1, 1, 0, 100, 100)"
+        )
+        db.close()
+
+        db = helper.runMigrationsAndValidate(testDbName, 3, true, MIGRATION_1_2, MIGRATION_2_3)
+
+        val cursor = db.query("SELECT name, weeklyGoal FROM habits")
+        assertTrue(cursor.moveToFirst())
+        assertEquals("Read", cursor.getString(0))
+        assertEquals(0, cursor.getInt(1)) // weeklyGoal default after 2->3
+        cursor.close()
+        db.close()
+    }
 }

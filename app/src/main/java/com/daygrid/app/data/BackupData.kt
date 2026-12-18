@@ -20,10 +20,12 @@ data class BackupData(
     val categories: List<Category> = emptyList(),
     val habits: List<Habit> = emptyList(),
     val completions: List<HabitCompletion> = emptyList(),
-    val tasks: List<Task> = emptyList()
+    val tasks: List<Task> = emptyList(),
+    // v2 (1.1.0): subtasks. v1 files decode with empty default.
+    val subtasks: List<Subtask> = emptyList()
 ) {
     companion object {
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
     }
 }
 

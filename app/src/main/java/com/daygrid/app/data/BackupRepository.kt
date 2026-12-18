@@ -31,7 +31,8 @@ class BackupRepository(private val db: DayGridDatabase) {
             categories = db.categoryDao().getAllCategories().first(),
             habits = db.habitDao().getAllHabits().first(),
             completions = db.habitCompletionDao().getAllCompletions().first(),
-            tasks = db.taskDao().getAllTasks().first()
+            tasks = db.taskDao().getAllTasks().first(),
+            subtasks = db.subtaskDao().getAllSubtasks().first()
         )
     }
 
@@ -72,7 +73,11 @@ class BackupRepository(private val db: DayGridDatabase) {
         // rollback restores the pre-import database untouched. (The previous
         // clearAllTables() approach committed the wipe before inserting, so a
         // mid-restore failure could have left the database empty.)
+        val taskIds = cleanTasks.map { it.id }.toSet()
+        val cleanSubtasks = data.subtasks.filter { it.taskId in taskIds }
+
         db.withTransaction {
+            db.subtaskDao().deleteAll()
             db.habitCompletionDao().deleteAll()
             db.habitDao().deleteAll()
             db.taskDao().deleteAll()
@@ -83,6 +88,7 @@ class BackupRepository(private val db: DayGridDatabase) {
                 db.habitCompletionDao().insertAll(data.completions)
             }
             if (cleanTasks.isNotEmpty()) db.taskDao().insertAll(cleanTasks)
+            if (cleanSubtasks.isNotEmpty()) db.subtaskDao().insertAll(cleanSubtasks)
         }
         // Edge case: a backup with zero categories (corrupt/truncated file
         // that still parsed) would leave the app category-less. Reseeding

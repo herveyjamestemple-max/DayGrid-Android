@@ -15,6 +15,20 @@ class Converters {
     }
 
     @TypeConverter
+    fun fromRecurrenceType(value: Task.RecurrenceType?): String {
+        return value?.name ?: Task.RecurrenceType.NONE.name
+    }
+
+    @TypeConverter
+    fun toRecurrenceType(value: String): Task.RecurrenceType {
+        return try {
+            Task.RecurrenceType.valueOf(value)
+        } catch (e: IllegalArgumentException) {
+            Task.RecurrenceType.NONE
+        }
+    }
+
+    @TypeConverter
     fun fromPriority(value: Task.Priority?): Int {
         return value?.sortOrder ?: Task.Priority.NORMAL.sortOrder
     }

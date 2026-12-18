@@ -29,7 +29,7 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
     private val habitRepo by lazy {
         HabitRepository(db.habitDao(), db.habitCompletionDao(), categoryRepo)
     }
-    private val taskRepo by lazy { TaskRepository(db.taskDao()) }
+    private val taskRepo by lazy { TaskRepository(db.taskDao(), db.subtaskDao(), db) }
     private val settingsRepo by lazy { SettingsRepository(appContext) }
 
     @Suppress("UNCHECKED_CAST")

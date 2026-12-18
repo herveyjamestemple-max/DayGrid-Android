@@ -50,7 +50,7 @@ class BackupDataTest {
     @Test
     fun emptyObject_decodesToDefaults() {
         val decoded = json.decodeFromString(BackupData.serializer(), "{}")
-        assertEquals(1, decoded.version)
+        assertEquals(BackupData.CURRENT_VERSION, decoded.version)
         assertEquals(emptyList<Category>(), decoded.categories)
         assertEquals(emptyList<Habit>(), decoded.habits)
         assertEquals(emptyList<Task>(), decoded.tasks)

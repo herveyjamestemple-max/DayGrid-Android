@@ -28,14 +28,43 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/**
+ * v2 -> v3 (1.1.0): task recurrence columns + subtasks table.
+ * Existing tasks become one-shot (NONE / interval 1) — no data loss.
+ * SQL verified against exported schema 3.json (offline replay + MigrationTest).
+ */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "ALTER TABLE `tasks` ADD COLUMN `recurrenceType` TEXT NOT NULL DEFAULT 'NONE'"
+        )
+        db.execSQL(
+            "ALTER TABLE `tasks` ADD COLUMN `recurrenceInterval` INTEGER NOT NULL DEFAULT 1"
+        )
+        db.execSQL(
+            "ALTER TABLE `habits` ADD COLUMN `weeklyGoal` INTEGER NOT NULL DEFAULT 0"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `subtasks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`taskId` INTEGER NOT NULL, `title` TEXT NOT NULL, `isCompleted` INTEGER NOT NULL, " +
+                "`sortOrder` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`taskId`) REFERENCES `tasks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_subtasks_taskId` ON `subtasks` (`taskId`)"
+        )
+    }
+}
+
 @Database(
     entities = [
         Category::class,
         Habit::class,
         HabitCompletion::class,
-        Task::class
+        Task::class,
+        Subtask::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -44,6 +73,7 @@ abstract class DayGridDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
     abstract fun habitCompletionDao(): HabitCompletionDao
     abstract fun taskDao(): TaskDao
+    abstract fun subtaskDao(): SubtaskDao
 
     companion object {
         @Volatile private var INSTANCE: DayGridDatabase? = null
@@ -59,7 +89,7 @@ abstract class DayGridDatabase : RoomDatabase() {
                     // through explicit migrations above so user data is never
                     // silently wiped. A missing migration now fails loudly
                     // (caught in QA) instead of destroying data.
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .addCallback(DatabaseCallback())
                     .build()
                 INSTANCE = instance

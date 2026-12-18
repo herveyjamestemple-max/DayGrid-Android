@@ -32,6 +32,7 @@ data class Habit(
     val reminderEnabled: Boolean = false,
     val reminderTime: String = "09:00", // HH:mm format
     val targetCount: Int = 1, // For habits that need multiple completions per day
+    val weeklyGoal: Int = 0, // 1.1.0 flexible goal: distinct completion days per week (0 = off)
     val isActive: Boolean = true,
     val isArchived: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
