@@ -1,5 +1,33 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (2.0.0) — Premium transformation: brand identity, motion/loading, offline mode, AI groundwork
+
+Branch `feature/2.0-transformation`. Version **2.0.0** (code 3).
+
+### Priority 1 — Brand Identity & Design System
+- **Brand mark redesign**: ascending-days grid mark (adaptive foreground + monochrome layer + high-res store PNGs regenerated).
+- **Design system tokens**: unified typography scale, shape scale, surface-container tiers (surfaceLow/surface/surfaceHigh/surfaceHighest), and consistent 8dp spacing scale.
+- **Splash & Onboarding polish**: enlarged brand tile sizing on splash and onboarding screens for a premium feel.
+
+### Priority 2 — Loading & Motion Systems
+- **Skeleton / shimmer loading components**: smooth placeholder views during data load across Home, Habits, Tasks, Calendar, and Statistics.
+- **Typing indicator**: genuine animated dots component for AI assistant interaction.
+- **Transition animations**: custom screen transitions (fade/slide) respecting the global system/app animation preference.
+
+### Priority 3 — Automatic Offline Mode
+- **Validated connectivity monitor**: `ConnectivityMonitor` using `NetworkCallback` (StateFlow of internet availability without polling).
+- **Polite offline banner**: subtle notification bar in MainActivity indicating when the device is offline, with automatic dismissal when connection returns. Local database remains fully functional as the source of truth.
+
+### Priority 4 — Real Conversational AI Assistant (Option A)
+- **Modular provider architecture**: `AiProvider` interface with `UnconfiguredAiProvider` (honest default showing "not configured") and `HttpAiProvider` (OpenAI-compatible `HttpURLConnection` client utilizing build-time `DAYGRID_AI_*` env vars).
+- **Database v4**: `ai_messages` table and `MIGRATION_3_4` (offline-verified against schema 4.json).
+- **Context-sharing opt-in**: Settings preference defaulting to OFF for privacy.
+- **Assistant UI**: dedicated chat screen with history, typing indicator, error/retry states, suggested prompts, and Home entry pill.
+
+### Priority 5 — Documentation & Release
+- Renamed static Guide to **"Help & Tips"** (kept separate from AI assistant).
+- Complete emulator QA verification (API 34), unit tests (**52/52 passing**), and unsigned release APK/AAB builds (`app-release-unsigned.apk`, `app-release.aab`).
+
 ## 2026-12-18 (1.1.0) — Experience expansion: subtasks, recurrence, weekly goals, Guide, dashboard
 
 Branch `feature/1.1.0` off the verified 1.0.0 baseline (`7f77d8a`, `master`

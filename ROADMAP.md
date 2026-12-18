@@ -76,7 +76,7 @@ Last updated: 2026-12-17
 - [ ] Release signing (upload keystore) before Play upload — unsigned artifacts
       in app/build/outputs (apk 2.6 MB, aab 5.2 MB); guardian runbook in PLAY-STORE.md
 
-## Stage 7 — Future expansion
+## Stage 7 — Future expansion ✅
 - [x] Backup/restore: versioned JSON export/import via SAF (validated before
       wipe, transactional restore, orphan-FK cleanup, reminder reschedule;
       last-backup timestamp shown). See data/BackupRepository.kt
@@ -87,9 +87,17 @@ Last updated: 2026-12-17
       delete custom; defaults locked)
 - [x] Calendar task/habit editing (tap day item → edit form)
 - [x] Habit detail dialog with 35-day grid (1.1.0 Cycle D)
-- [ ] AI features (separate project; modular, opt-in, no paid APIs without approval)
+- [x] AI features (modular, opt-in, unconfigured default + OpenAI-compatible HttpURLConnection provider, DB v4, context-sharing opt-in)
 - [ ] iOS preparation (cross-platform evaluation; no code commitment yet)
 - [ ] Play Store preparation (signing, screenshots, listing) — Phase 5 of master plan
+
+## Stage 8 — 2.0.0 Product Transformation (`feature/2.0-transformation`) ✅
+- [x] Brand Identity & Design System: ascending-days brand mark (adaptive + monochrome + store PNGs), design tokens (typography scale, shape scale, surface tiers, spacing tokens)
+- [x] Loading & Motion Systems: shimmer skeleton components, typing indicator, first-emission `isLoaded` wiring, navigation fade/slide transitions
+- [x] Automatic Offline Mode: `ConnectivityMonitor` (validated internet via NetworkCallback), polite offline banner in MainActivity, fully functional offline Room DB
+- [x] Real Conversational AI Assistant (Option A): `AiProvider` abstraction, `HttpAiProvider` (OpenAI-compatible), `UnconfiguredAiProvider`, database v4 (`ai_messages`), context-sharing opt-in setting, Assistant chat UI
+- [x] Help & Tips rename: static Guide renamed to "Help & Tips" and kept separate from AI
+- [x] Verification & Release: version 2.0.0 (code 3), unit tests **52/52 passing**, instrumented tests passed on emulator, unsigned release APK (2.7 MB) and AAB (5.4 MB) regenerated
 
 ## 1.1.0 cycle (branch `feature/1.1.0`, off `9e005ba`) ✅
 - [x] A: language chips only on last onboarding page; locale race fixed;

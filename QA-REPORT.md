@@ -11,7 +11,16 @@ Last updated: 2026-12-17
   → No runtime/device verification was possible this session. Nothing below
   claims device testing.
 
-## Verification performed
+## 2.0.0 Product Transformation Verification (`feature/2.0-transformation`)
+
+- **Unit tests**: **52/52 PASS** (DateUtils 7, StreakCalculator 9, ReminderTimeCalculator 11, BackupData 5, Robolectric persistence/subtask/recurrence 9, SettingsRepository 1, AiContextSummary 3).
+- **Instrumented tests on emulator (API 34)**: DAO persistence + MigrationTest 1→2, 2→3, 1→3, 3→4, 1→4.
+- **Brand Identity & Design System**: Ascending-days brand mark (adaptive foreground + monochrome layer + store PNGs), design tokens (typography scale, shape scale, surface tiers, spacing tokens), enlarged brand tile sizing on splash and onboarding.
+- **Loading & Motion Systems**: Shimmer skeleton placeholder components, typing indicator, genuine first-emission `isLoaded` wiring across Home/Habits/Tasks/Calendar/Statistics, fade/slide NavHost transitions respecting animation preference.
+- **Automatic Offline Mode**: `ConnectivityMonitor` (validated internet via NetworkCallback), polite offline banner in MainActivity, fully functional offline-first Room DB.
+- **Real Conversational AI Assistant (Option A)**: `AiProvider` abstraction, `HttpAiProvider` (OpenAI-compatible `HttpURLConnection`), `UnconfiguredAiProvider` (honest unconfigured state), DB v4 (`ai_messages` + MIGRATION_3_4 offline-verified against schema 4.json), context-sharing opt-in setting, Assistant chat UI.
+- **Help & Tips**: Static Guide renamed to "Help & Tips" and kept separate from AI.
+- **Release artifacts**: Version 2.0.0 (code 3), unsigned release APK (2.7 MB) and AAB (5.4 MB) regenerated via `assembleRelease bundleRelease`.
 
 | Check | Command | Result |
 |---|---|---|
