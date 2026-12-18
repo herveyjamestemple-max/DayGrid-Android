@@ -170,7 +170,7 @@
     <string name="legend_scheduled">Scheduled</string>
     <string name="legend_task_due">Task due</string>
     <string name="replay_welcome">Replay welcome guide</string>
-    <string name="guide_title">DayGrid Guide</string>
+    <string name="guide_title">Help &amp; Tips</string>
     <string name="guide_intro">Friendly, offline help for using DayGrid — no account, no internet, no chat. Pick a topic or start with the basics below.</string>
     <string name="guide_get_started">Getting started</string>
     <string name="guide_gs_habit">Create your first habit</string>
@@ -195,6 +195,7 @@
     <string name="guide_open_calendar">Open Calendar</string>
     <string name="guide_open_statistics">Open Statistics</string>
     <string name="guide_open_settings">Open Settings</string>
+    <string name="offline_message">You\'re offline — your changes are saved on this device.</string>
     <string name="backup_export">Export backup</string>
     <string name="backup_import">Import backup</string>
     <string name="backup_last">Last backup: %1$s</string>

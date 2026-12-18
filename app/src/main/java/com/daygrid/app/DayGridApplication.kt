@@ -13,6 +13,8 @@ class DayGridApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Automatic offline mode: start watching validated connectivity.
+        com.daygrid.app.network.ConnectivityMonitor.init(this)
         // Recompute exact alarms on every process start. Calendar day
         // boundaries and edits made while the process was dead are healed
         // here even if no broadcast fired. Cheap: a handful of indexed reads.

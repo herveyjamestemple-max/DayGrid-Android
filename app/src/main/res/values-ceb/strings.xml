@@ -182,7 +182,7 @@
     <string name="legend_scheduled">Naka-schedule</string>
     <string name="legend_task_due">May takdang buluhaton</string>
     <string name="replay_welcome">Subli ang giya sa pagsugod</string>
-    <string name="guide_title">Giya sa DayGrid</string>
+    <string name="guide_title">Tabang ug Mga Tip</string>
     <string name="guide_intro">Mahigalaon ug offline nga tabang sa paggamit sa DayGrid — walay account, walay internet, walay chat. Pagpili og hilisgutan o sugdi sa ubos.</string>
     <string name="guide_get_started">Pagsugod</string>
     <string name="guide_gs_habit">Paghimo sa imong unang batasan</string>
@@ -207,4 +207,5 @@
     <string name="guide_open_calendar">Ablihi ang Kalendaryo</string>
     <string name="guide_open_statistics">Ablihi ang Istatistika</string>
     <string name="guide_open_settings">Ablihi ang Mga Setting</string>
+    <string name="offline_message">Offline ka — ang imong mga pagbag-o gitipigan niining device.</string>
 </resources>

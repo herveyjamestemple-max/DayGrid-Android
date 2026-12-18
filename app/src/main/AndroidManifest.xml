@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Connectivity state only (offline-mode detection). Grants no network
+         access by itself; DayGrid still has no INTERNET permission. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Exact reminder alarms (API 31+ requires user-granted special access;
          deliberately NOT using USE_EXACT_ALARM, which is for alarm-clock apps). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />

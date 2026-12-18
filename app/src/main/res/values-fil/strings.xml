@@ -182,7 +182,7 @@
     <string name="legend_scheduled">Naka-schedule</string>
     <string name="legend_task_due">May takdang gawain</string>
     <string name="replay_welcome">Ulitin ang gabay sa pagsisimula</string>
-    <string name="guide_title">Gabay ng DayGrid</string>
+    <string name="guide_title">Tulong at Mga Tip</string>
     <string name="guide_intro">Magiliw at offline na tulong sa paggamit ng DayGrid — walang account, walang internet, walang chat. Pumili ng paksa o magsimula sa ibaba.</string>
     <string name="guide_get_started">Pagsisimula</string>
     <string name="guide_gs_habit">Lumikha ng iyong unang gawi</string>
@@ -207,4 +207,5 @@
     <string name="guide_open_calendar">Buksan ang Kalendaryo</string>
     <string name="guide_open_statistics">Buksan ang Istatistika</string>
     <string name="guide_open_settings">Buksan ang Mga Setting</string>
+    <string name="offline_message">Offline ka — nase-save ang iyong mga pagbabago sa device na ito.</string>
 </resources>
