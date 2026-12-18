@@ -138,7 +138,7 @@ class AssistantViewModel(
             } else {
                 null
             }
-            val requestMessages = listOf(systemMessage(contextSummary)) + history.takeLast(MAX_HISTORY_MESSAGES)
+            val requestMessages = buildRequestMessages(history, contextSummary)
             val result = provider.chat(requestMessages)
             // Drop stale/cancelled completions: an older request must never
             // overwrite a newer one or persist a duplicate reply.
@@ -201,6 +201,25 @@ class AssistantViewModel(
     companion object {
         const val KEY_DRAFT = "ai_draft"
         const val MAX_INPUT_CHARS = 2_000
-        const val MAX_HISTORY_MESSAGES = 20
+
+        /**
+         * Context sent per request: only the newest messages (latency scales
+         * with prompt size on thinking models). This NEVER deletes anything:
+         * the full conversation stays in Room and the UI.
+         */
+        const val MAX_HISTORY_MESSAGES = 8
     }
 }
+
+/**
+ * Builds the API request: system prompt first (unchanged), then the newest
+ * [maxHistory] non-system messages in their original order. The newest user
+ * message is always last, hence always included. Pure and unit-tested.
+ */
+internal fun buildRequestMessages(
+    history: List<AiMessage>,
+    contextSummary: String?,
+    maxHistory: Int = AssistantViewModel.MAX_HISTORY_MESSAGES
+): List<AiMessage> =
+    listOf(systemMessage(contextSummary)) +
+        history.filter { it.role != AiRole.SYSTEM }.takeLast(maxHistory)

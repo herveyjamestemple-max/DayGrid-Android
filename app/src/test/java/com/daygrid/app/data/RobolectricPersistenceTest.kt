@@ -269,4 +269,30 @@ class RobolectricPersistenceTest {
         assertEquals(emptyList<AiMessage>(), repo.getMessages().first())
         db.close()
     }
+
+    @Test
+    fun aiContextWindow_limitsRequestButKeepsFullHistoryStored() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = AiRepository(db.aiMessageDao())
+
+        repeat(20) { index ->
+            repo.append(if (index % 2 == 0) AiRole.USER else AiRole.ASSISTANT, "message $index")
+        }
+        val stored = repo.getMessages().first()
+        assertEquals(20, stored.size)
+
+        // The API request is capped to the newest 8 (+ system prompt)...
+        val request = com.daygrid.app.ui.assistant.buildRequestMessages(stored, null)
+        assertEquals(9, request.size)
+        assertEquals(AiRole.SYSTEM, request.first().role)
+        assertEquals(stored.takeLast(8).map { it.content }, request.drop(1).map { it.content })
+
+        // ...while nothing was deleted from local storage.
+        assertEquals(20, repo.getMessages().first().size)
+        db.close()
+    }
 }
