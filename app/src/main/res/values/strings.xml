@@ -157,6 +157,12 @@
     <string name="greeting_morning">Good morning</string>
     <string name="greeting_afternoon">Good afternoon</string>
     <string name="greeting_evening">Good evening</string>
+    <string name="archived_section">Archived</string>
+    <string name="restore_label">Restore</string>
+    <string name="delete_habit_confirm">Delete \'%1$s\' permanently? Its history will be lost.</string>
+    <string name="habit_streak">Current Streak</string>
+    <string name="habit_best_streak">Best Streak</string>
+    <string name="habit_completion_rate">Completion Rate</string>
     <string name="backup_export">Export backup</string>
     <string name="backup_import">Import backup</string>
     <string name="backup_last">Last backup: %1$s</string>

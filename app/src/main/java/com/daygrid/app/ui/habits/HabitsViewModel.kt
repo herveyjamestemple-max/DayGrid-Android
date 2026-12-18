@@ -12,15 +12,23 @@ import com.daygrid.app.util.StreakCalculator
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 data class HabitListItem(
     val habit: Habit,
     val categoryName: String?,
     val completedToday: Boolean,
     val currentStreak: Int,
-    val bestStreak: Int
+    val bestStreak: Int,
+    /** Distinct completion days in the current Mon-start week (for weeklyGoal). */
+    val weeklyDoneDays: Int = 0,
+    /** Last-30-day completion rate over scheduled days, null when none scheduled. */
+    val rateLast30Days: Double? = null,
+    /** All completion dates (start-of-day) for detail grids. */
+    val completionDates: Set<Long> = emptySet()
 )
 
 class HabitsViewModel(
@@ -35,21 +43,40 @@ class HabitsViewModel(
         categoryRepo.getAllCategories()
     ) { habits, completions, categories ->
         val today = DateUtils.getStartOfDay(System.currentTimeMillis())
+        val weekStart = DateUtils.getWeekStart(today, Calendar.MONDAY)
+        val weekEnd = DateUtils.addDays(weekStart, 6)
+        val last30Start = DateUtils.addDays(today, -29)
         val datesByHabit = completions.groupBy(
             keySelector = { it.habitId },
             valueTransform = { DateUtils.getStartOfDay(it.date) }
         )
         habits.map { habit ->
             val dates = datesByHabit[habit.id]?.toSet() ?: emptySet()
+            val weeklyDone = if (habit.weeklyGoal > 0) {
+                dates.count { it in weekStart..weekEnd }
+            } else 0
+            var scheduled30 = 0
+            var day = maxOf(last30Start, DateUtils.getStartOfDay(habit.startDate))
+            while (day <= today) {
+                if (habit.isScheduledForDate(day)) scheduled30++
+                day = DateUtils.addDays(day, 1)
+            }
+            val done30 = dates.count { it in last30Start..today }
             HabitListItem(
                 habit = habit,
                 categoryName = categories.firstOrNull { it.id == habit.categoryId }?.name,
                 completedToday = today in dates,
                 currentStreak = StreakCalculator.currentStreak(dates, habit::isScheduledForDate, today),
-                bestStreak = StreakCalculator.bestStreak(dates, habit::isScheduledForDate)
+                bestStreak = StreakCalculator.bestStreak(dates, habit::isScheduledForDate),
+                weeklyDoneDays = weeklyDone,
+                rateLast30Days = if (scheduled30 == 0) null else done30.toDouble() / scheduled30.toDouble(),
+                completionDates = dates
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val archivedHabits: StateFlow<List<Habit>> = habitRepo.getArchivedHabits()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val categories = categoryRepo.getAllCategories()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -71,11 +98,26 @@ class HabitsViewModel(
         }
     }
 
+    fun restore(habit: Habit) {
+        viewModelScope.launch {
+            habitRepo.setArchivedState(habit.id, false)
+            ReminderScheduler.scheduleHabitReminder(
+                appContext, habit.copy(isArchived = false)
+            )
+        }
+    }
+
+    fun delete(habit: Habit) {
+        viewModelScope.launch {
+            habitRepo.delete(habit)
+            ReminderScheduler.cancelHabitReminder(appContext, habit.id)
+        }
+    }
+
     fun save(habit: Habit) {
         viewModelScope.launch {
             val saved = if (habit.id == 0L) {
-                val newId = habitRepo.insert(habit)
-                habit.copy(id = newId)
+                habit.copy(id = habitRepo.insert(habit))
             } else {
                 habitRepo.update(habit)
                 habit
@@ -83,4 +125,6 @@ class HabitsViewModel(
             ReminderScheduler.scheduleHabitReminder(appContext, saved)
         }
     }
+
+    suspend fun habitById(id: Long): Habit? = habitRepo.getHabitById(id).first()
 }

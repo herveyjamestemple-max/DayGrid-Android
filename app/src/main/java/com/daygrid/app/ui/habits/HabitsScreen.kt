@@ -15,6 +15,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -88,6 +91,9 @@ fun HabitsScreen(
         }
     }
     var habitToArchive by remember { mutableStateOf<Habit?>(null) }
+    var detailHabit by remember { mutableStateOf<HabitListItem?>(null) }
+    var habitToDelete by remember { mutableStateOf<Habit?>(null) }
+    var showArchived by remember { mutableStateOf(false) }
     var editingSubtasks by remember { mutableStateOf<List<com.daygrid.app.data.Subtask>>(emptyList()) }
 
     androidx.compose.runtime.LaunchedEffect(editingTask?.id) {
@@ -95,6 +101,7 @@ fun HabitsScreen(
     }
 
     val habits by habitsViewModel.habits.collectAsStateWithLifecycle()
+    val archivedHabits by habitsViewModel.archivedHabits.collectAsStateWithLifecycle()
     val categories by habitsViewModel.categories.collectAsStateWithLifecycle()
     val tasks by tasksViewModel.activeTasks.collectAsStateWithLifecycle()
     val completedTasks by tasksViewModel.completedTasks.collectAsStateWithLifecycle()
@@ -183,7 +190,7 @@ fun HabitsScreen(
                         val accent = parseHexColor(
                             item.habit.colorHex, MaterialTheme.colorScheme.primary
                         )
-                        DayGridCard(onClick = { editingHabit = item.habit; showHabitForm = true }) {
+                        DayGridCard(onClick = { detailHabit = item }) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -228,12 +235,78 @@ fun HabitsScreen(
                                             )
                                         }
                                     }
+                                    if (item.habit.weeklyGoal > 0) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.weekly_goal_progress,
+                                                item.weeklyDoneDays,
+                                                item.habit.weeklyGoal
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (item.weeklyDoneDays >= item.habit.weeklyGoal) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                                 IconButton(onClick = { editingHabit = item.habit; showHabitForm = true }) {
                                     Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
                                 }
                                 IconButton(onClick = { habitToArchive = item.habit }) {
                                     Icon(Icons.Default.Archive, contentDescription = stringResource(R.string.archive))
+                                }
+                            }
+                        }
+                    }
+                    if (archivedHabits.isNotEmpty()) {
+                        item(key = "archived-header") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${stringResource(R.string.archived_section)} (${archivedHabits.size})",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                IconButton(onClick = { showArchived = !showArchived }) {
+                                    Icon(
+                                        if (showArchived) Icons.Default.KeyboardArrowUp
+                                        else Icons.Default.KeyboardArrowDown,
+                                        contentDescription = stringResource(R.string.archived_section)
+                                    )
+                                }
+                            }
+                        }
+                        if (showArchived) {
+                            items(archivedHabits, key = { "archived-${it.id}" }) { habit ->
+                                DayGridCard {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = habit.name,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.weight(1f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        TextButton(onClick = { habitsViewModel.restore(habit) }) {
+                                            Text(stringResource(R.string.restore_label))
+                                        }
+                                        IconButton(onClick = { habitToDelete = habit }) {
+                                            Icon(
+                                                Icons.Default.Delete,
+                                                contentDescription = stringResource(R.string.confirm_delete),
+                                                tint = MaterialTheme.colorScheme.error
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -281,6 +354,50 @@ fun HabitsScreen(
             onSave = { task, subtasks ->
                 tasksViewModel.save(task, subtasks)
                 showTaskForm = false
+            }
+        )
+    }
+
+    detailHabit?.let { item ->
+        HabitDetailDialog(
+            item = item,
+            onDismiss = { detailHabit = null },
+            onEdit = {
+                editingHabit = item.habit
+                detailHabit = null
+                showHabitForm = true
+            },
+            onArchive = {
+                habitToArchive = item.habit
+                detailHabit = null
+            },
+            onDelete = {
+                habitToDelete = item.habit
+                detailHabit = null
+            }
+        )
+    }
+
+    habitToDelete?.let { habit ->
+        AlertDialog(
+            onDismissRequest = { habitToDelete = null },
+            title = { Text(stringResource(R.string.confirm_delete)) },
+            text = { Text(stringResource(R.string.delete_habit_confirm, habit.name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        habitsViewModel.delete(habit)
+                        habitToDelete = null
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) { Text(stringResource(R.string.confirm_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { habitToDelete = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
         )
     }
