@@ -1,5 +1,25 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (2.0.0, AI reliability phase) — timeout hierarchy, bounded retry, duplicate protection, clearer errors
+
+- **Timeout hierarchy**: backend upstream read timeout 60 s → **90 s**;
+  Android read timeout 60 s → **105 s** (connect stays 15 s), so the
+  backend's honest 502 can reach the app before it gives up.
+- **Bounded retry in the backend**: max 2 attempts, only for clean 503/429
+  rejections, backoff + jitter honoring `Retry-After` (capped 5 s). Never for
+  401/403/400 or ambiguous timeouts (prevents duplicate generation).
+- **Duplicate prevention**: `RequestGate` (monotonic request ids) drops
+  stale/cancelled completions before persisting; Retry cancels the previous
+  job; Cancel invalidates in-flight work and shows "Request canceled".
+- **Clearer, safe error messages**: provider high demand (503), provider did
+  not respond in time (502), rate limit (429), timeout, cancellation.
+- **Observability**: per-attempt sanitized upstream status + duration logs.
+- **Tests**: app unit **75/75**, backend **23/23** (retry policy, retry-after
+  cap, mock-upstream retry/no-retry/timeout, gate stale-completion, existing
+  auth/redaction/validation suites).
+- **Not changed**: Gemini endpoint, model, Render configuration, auth protocol.
+  Streaming assessed but not implemented.
+
 ## 2026-12-18 (2.0.0, AI completion phase) — Secure backend, assistant polish, real error taxonomy
 
 ### Security architecture (breaking change from the earlier groundwork)

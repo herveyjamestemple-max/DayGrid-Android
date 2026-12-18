@@ -81,7 +81,7 @@ class HttpAiProvider(
     /** Optional abuse-friction token; NOT a provider key and not a real secret. */
     private val backendToken: String = "",
     private val connectTimeoutMs: Int = 15_000,
-    private val readTimeoutMs: Int = 60_000
+    private val readTimeoutMs: Int = 105_000
 ) : AiProvider {
 
     private companion object {

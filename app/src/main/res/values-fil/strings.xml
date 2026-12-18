@@ -228,6 +228,9 @@
     <string name="assistant_error_rate_limited">Masyadong maraming request ngayon. Maghintay sandali, pagkatapos ay subukan muli.</string>
     <string name="assistant_error_server">Pansamantalang hindi available ang AI service (HTTP %1$d). Subukan muli mamaya.</string>
     <string name="assistant_error_timeout">Nag-timeout ang AI request. Subukan muli.</string>
+    <string name="assistant_error_provider_busy">Pansamantalang abala ang AI provider. Subukan muli mamaya.</string>
+    <string name="assistant_error_bad_gateway">Hindi tumugon ang AI provider sa tamang oras. Subukan muli.</string>
+    <string name="assistant_cancelled">Kinansela ang kahilingan.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Ibahagi ang konteksto ngayon</string>
     <string name="ai_context_desc">Isama ang mga gawain at gawi ngayon sa mga AI request para makasagot batay sa iyong araw. Ipinapadala lamang sa naka-configure na provider, kapag nagpadala ka ng mensahe.</string>

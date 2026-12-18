@@ -216,6 +216,9 @@
     <string name="assistant_error_rate_limited">Too many requests right now. Wait a moment, then retry.</string>
     <string name="assistant_error_server">The AI service is temporarily unavailable (HTTP %1$d). Retry shortly.</string>
     <string name="assistant_error_timeout">The AI request timed out. Please retry.</string>
+    <string name="assistant_error_provider_busy">The AI provider is temporarily experiencing high demand. Please try again in a moment.</string>
+    <string name="assistant_error_bad_gateway">The AI provider did not respond in time. Please retry.</string>
+    <string name="assistant_cancelled">Request canceled.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Share today\'s context</string>
     <string name="ai_context_desc">Include today\'s tasks and habits in AI requests so answers can reference your day. Sent only to the configured provider, only when you send a message.</string>

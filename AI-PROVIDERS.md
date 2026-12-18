@@ -101,6 +101,28 @@ Config verified against Google's live docs (December 2026):
 - `DAYGRID_AI_ALLOWED_MODELS`: optional. Leave unset (no allowlist), or if set,
   include the exact model id.
 
+## Reliability, timeouts and latency (2.0 final)
+
+- **Timeout hierarchy** (the backend must fail first so its honest error
+  reaches the app): backend connect 15 s / upstream read **90 s**; Android
+  connect 15 s / read **105 s**.
+- **Bounded retry** (backend only): at most **2 attempts total**, and only for
+  clean transient rejections (**503** high demand, **429** rate limit). The
+  delay uses attempt-based backoff + jitter, honors `Retry-After` capped at
+  5 s. It never retries 400/401/403, and never retries timeouts or ambiguous
+  connection failures (the provider may already have generated a response,
+  so a retry could double generation and cost).
+- **Duplicate protection**: a monotonic `RequestGate` ensures only the newest
+  request may persist a reply or update UI state; Retry cancels any previous
+  job; cancelled/stale completions are dropped.
+- **Latency**: `gemini-3.8-flash` is a thinking model (successful turns have
+  taken ~47 s). Reasoning cannot be disabled for Gemini 3/4, but the
+  OpenAI-compatible layer supports `reasoning_effort` (e.g. `low`) to reduce
+  it — **not enabled yet** (needs a tested decision). A lighter variant
+  (`gemini-3.8-flash-lite`) exists in current docs but availability on the
+  account must be verified before switching. Streaming is supported upstream
+  but not implemented in DayGrid yet (see roadmap).
+
 ## Provider comparison (research, prices change — verify)| Option | Quality | Indicative cost | Free tier | Privacy notes |
 |---|---|---|---|---|
 | 9Router | Routes to many models | Depends on chosen model | Depends on account | Requests transit 9Router + upstream model provider |

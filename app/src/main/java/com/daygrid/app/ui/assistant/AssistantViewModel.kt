@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.daygrid.app.R
 import com.daygrid.app.ai.AiContextSummary
 import com.daygrid.app.ai.AiException
+import com.daygrid.app.ai.AiProvider
 import com.daygrid.app.ai.AiProviderFactory
 import com.daygrid.app.ai.systemMessage
 import com.daygrid.app.data.AiMessage
@@ -18,12 +19,14 @@ import com.daygrid.app.data.TaskRepository
 import com.daygrid.app.network.ConnectivityMonitor
 import com.daygrid.app.util.DateUtils
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -44,10 +47,9 @@ class AssistantViewModel(
     private val aiRepo: AiRepository,
     private val habitRepo: HabitRepository,
     private val taskRepo: TaskRepository,
-    private val settingsRepo: SettingsRepository
+    private val settingsRepo: SettingsRepository,
+    private val provider: AiProvider = AiProviderFactory.create()
 ) : ViewModel() {
-
-    private val provider by lazy { AiProviderFactory.create() }
 
     val messages: StateFlow<List<AiMessage>> = aiRepo.getMessages()
         .map { list -> list.filter { it.role != AiRole.SYSTEM } }
@@ -66,6 +68,9 @@ class AssistantViewModel(
 
     private var sendJob: Job? = null
 
+    /** At-most-once guard: stale/cancelled completions are dropped. */
+    private val requestGate = RequestGate()
+
     fun onDraftChange(value: String) {
         savedStateHandle[KEY_DRAFT] = value.take(MAX_INPUT_CHARS)
     }
@@ -74,22 +79,28 @@ class AssistantViewModel(
         val text = draft.value.trim()
         if (text.isBlank() || _isSending.value) return
         savedStateHandle[KEY_DRAFT] = ""
+        val requestId = requestGate.begin()
         sendJob = viewModelScope.launch {
             aiRepo.append(AiRole.USER, text)
-            requestAssistantReply()
+            requestAssistantReply(requestId)
         }
     }
 
     /** Re-attempts the last request without re-inserting the user message. */
     fun retry() {
         if (_isSending.value) return
-        sendJob = viewModelScope.launch { requestAssistantReply() }
+        // Never leave an older request in flight alongside the new one.
+        sendJob?.cancel()
+        val requestId = requestGate.begin()
+        sendJob = viewModelScope.launch { requestAssistantReply(requestId) }
     }
 
     fun cancelSending() {
+        requestGate.cancel()
         sendJob?.cancel()
         sendJob = null
         _isSending.value = false
+        _error.value = appContext.getString(R.string.assistant_cancelled)
     }
 
     /** Starts a fresh conversation (UI confirms first). */
@@ -103,10 +114,12 @@ class AssistantViewModel(
 
     fun clearHistory() = startNewConversation()
 
-    private suspend fun requestAssistantReply() {
+    private suspend fun requestAssistantReply(requestId: Long) {
         _error.value = null
         if (!ConnectivityMonitor.isOnline.value) {
-            _error.value = appContext.getString(R.string.assistant_offline)
+            if (requestGate.isCurrent(requestId)) {
+                _error.value = appContext.getString(R.string.assistant_offline)
+            }
             return
         }
         _isSending.value = true
@@ -118,12 +131,16 @@ class AssistantViewModel(
                 null
             }
             val requestMessages = listOf(systemMessage(contextSummary)) + history.takeLast(MAX_HISTORY_MESSAGES)
-            provider.chat(requestMessages).fold(
+            val result = provider.chat(requestMessages)
+            // Drop stale/cancelled completions: an older request must never
+            // overwrite a newer one or persist a duplicate reply.
+            if (!requestGate.isCurrent(requestId) || !currentCoroutineContext().isActive) return
+            result.fold(
                 onSuccess = { reply -> aiRepo.append(AiRole.ASSISTANT, reply) },
                 onFailure = { throwable -> _error.value = throwable.toUserMessage() }
             )
         } finally {
-            _isSending.value = false
+            if (requestGate.isCurrent(requestId)) _isSending.value = false
         }
     }
 
@@ -136,8 +153,11 @@ class AssistantViewModel(
             appContext.getString(R.string.assistant_error_unauthorized)
         is AiException.RateLimited ->
             appContext.getString(R.string.assistant_error_rate_limited)
-        is AiException.ServerError ->
-            appContext.getString(R.string.assistant_error_server, code)
+        is AiException.ServerError -> when (code) {
+            503 -> appContext.getString(R.string.assistant_error_provider_busy)
+            502 -> appContext.getString(R.string.assistant_error_bad_gateway)
+            else -> appContext.getString(R.string.assistant_error_server, code)
+        }
         is AiException.Http ->
             appContext.getString(R.string.assistant_error_http, code)
         is AiException.Timeout -> appContext.getString(R.string.assistant_error_timeout)

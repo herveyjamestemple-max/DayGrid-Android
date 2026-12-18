@@ -39,6 +39,17 @@ import java.util.concurrent.Executors
 private const val MAX_MESSAGES = 50
 private const val MAX_UPSTREAM_ERROR_CHARS = 300
 
+// --- Upstream network policy (centralized) -------------------------------
+// Timeout hierarchy: backend read timeout (90 s) is SHORTER than the Android
+// client read timeout (105 s) so the backend's honest error can reach the
+// app before it gives up.
+internal const val UPSTREAM_CONNECT_TIMEOUT_MS = 15_000
+internal const val UPSTREAM_READ_TIMEOUT_MS = 90_000
+/** One initial attempt + one retry, only for clean transient rejections. */
+internal const val MAX_UPSTREAM_ATTEMPTS = 2
+private const val RETRY_BASE_DELAY_MS = 500L
+private const val MAX_RETRY_DELAY_MS = 5_000L
+
 private val json = Json { ignoreUnknownKeys = true }
 
 fun main() {
@@ -145,35 +156,22 @@ fun main() {
             val outboundBody = applyModelOverride(requestText, modelOverride)
                 .toByteArray(StandardCharsets.UTF_8)
 
-            // Forward upstream. Client headers (incl. any Authorization) are never relayed.
-            val upstream = (URL(baseUrl.trimEnd('/') + "/chat/completions")
-                .openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15_000
-                readTimeout = 60_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("Authorization", "Bearer $apiKey")
-            }
-            try {
-                upstream.outputStream.use { it.write(outboundBody) }
-                status = upstream.responseCode
-                val stream = if (status in 200..299) upstream.inputStream else upstream.errorStream
-                val responseText = stream?.bufferedReader(StandardCharsets.UTF_8)?.readText().orEmpty()
-                if (status in 200..299) {
-                    exchange.respondJson(status, responseText)
-                } else {
-                    // Never forward raw provider error bodies: they can echo
-                    // API key fragments. Clients get a generic message; the
-                    // redacted detail goes only to the backend console.
-                    println(
-                        "Upstream error $status: " +
-                            redactSecrets(responseText).take(MAX_UPSTREAM_ERROR_CHARS)
-                    )
-                    exchange.respondJson(status, upstreamErrorForClient(status))
-                }
-            } finally {
-                upstream.disconnect()
+            // Forward upstream (bounded retry on clean transient rejections).
+            // Client headers (incl. any Authorization) are never relayed.
+            val upstreamUrl = baseUrl.trimEnd('/') + "/chat/completions"
+            val result = forwardChatCompletion(upstreamUrl, apiKey, outboundBody)
+            status = result.status
+            if (status in 200..299) {
+                exchange.respondJson(status, result.body)
+            } else {
+                // Never forward raw provider error bodies: they can echo
+                // API key fragments. Clients get a generic message; the
+                // redacted detail goes only to the backend console.
+                println(
+                    "Upstream error $status (attempts=${result.attempts}): " +
+                        redactSecrets(result.body).take(MAX_UPSTREAM_ERROR_CHARS)
+                )
+                exchange.respondJson(status, upstreamErrorForClient(status))
             }
         } catch (e: Exception) {
             status = 502
@@ -194,6 +192,81 @@ fun main() {
     // Graceful shutdown: stop accepting requests and let in-flight ones finish.
     Runtime.getRuntime().addShutdownHook(Thread { runCatching { server.stop(2) } })
     println("Backend proxy listening on http://0.0.0.0:$port")
+}
+
+internal data class UpstreamResult(val status: Int, val body: String, val attempts: Int)
+
+/**
+ * Only CLEAN transient rejections are retried. A 503/429 means the provider
+ * did not process the request. Timeouts and connection resets are ambiguous
+ * (the provider may have generated a response already) and are never retried.
+ */
+internal fun isRetryableUpstreamStatus(status: Int): Boolean = status == 503 || status == 429
+
+/** Exponential-ish backoff (attempt-based + jitter), honoring Retry-After up to a cap. */
+internal fun retryDelayMillis(
+    attempt: Int,
+    retryAfterSeconds: Long?,
+    jitter: () -> Long = { (0..250L).random() }
+): Long {
+    val backoff = RETRY_BASE_DELAY_MS * attempt + jitter()
+    val fromHeader = retryAfterSeconds?.takeIf { it > 0 }?.times(1000)
+    return (fromHeader ?: backoff).coerceIn(0, MAX_RETRY_DELAY_MS)
+}
+
+/**
+ * POSTs [body] to [upstreamUrl] with the server-side key and at most
+ * [maxAttempts] attempts. Returns the final status/body; throws on network
+ * errors or timeouts (the caller maps those to 502).
+ */
+internal fun forwardChatCompletion(
+    upstreamUrl: String,
+    apiKey: String,
+    body: ByteArray,
+    maxAttempts: Int = MAX_UPSTREAM_ATTEMPTS,
+    sleeper: (Long) -> Unit = { Thread.sleep(it) }
+): UpstreamResult {
+    var last = UpstreamResult(0, "", 0)
+    for (attempt in 1..maxAttempts) {
+        val started = System.currentTimeMillis()
+        val connection = (URL(upstreamUrl).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = UPSTREAM_CONNECT_TIMEOUT_MS
+            readTimeout = UPSTREAM_READ_TIMEOUT_MS
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Authorization", "Bearer $apiKey")
+        }
+        try {
+            connection.outputStream.use { it.write(body) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(StandardCharsets.UTF_8)?.readText().orEmpty()
+            // Sanitized duration log: status + timing only.
+            println(
+                "Upstream attempt $attempt/$maxAttempts -> $status " +
+                    "(${System.currentTimeMillis() - started}ms)"
+            )
+            last = UpstreamResult(status, text, attempt)
+            if (status in 200..299 ||
+                !isRetryableUpstreamStatus(status) ||
+                attempt == maxAttempts
+            ) {
+                return last
+            }
+            sleeper(retryDelayMillis(attempt, connection.getHeaderField("Retry-After")?.trim()?.toLongOrNull()))
+        } catch (e: java.net.SocketTimeoutException) {
+            // Ambiguous: the provider may already have processed the request.
+            println(
+                "Upstream attempt $attempt/$maxAttempts -> timeout " +
+                    "after ${System.currentTimeMillis() - started}ms (not retried)"
+            )
+            throw e
+        } finally {
+            connection.disconnect()
+        }
+    }
+    return last
 }
 
 /**

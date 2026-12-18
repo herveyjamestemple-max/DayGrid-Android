@@ -228,6 +228,9 @@
     <string name="assistant_error_rate_limited">Sobra ka daghan ang mga hangyo karon. Paghulat gamay, unya sulayi pag-usab.</string>
     <string name="assistant_error_server">Temporarily wala magamit ang AI service (HTTP %1$d). Sulayi pag-usab unya.</string>
     <string name="assistant_error_timeout">Na-timeout ang AI hangyo. Palihug sulayi pag-usab.</string>
+    <string name="assistant_error_provider_busy">Temporarily busy ang AI provider. Sulayi pag-usab unya.</string>
+    <string name="assistant_error_bad_gateway">Wala mitubag ang AI provider sa saktong oras. Sulayi pag-usab.</string>
+    <string name="assistant_cancelled">Gikansela ang hangyo.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Ipaambit ang konteksto karon</string>
     <string name="ai_context_desc">Iapil ang mga buluhaton ug batasan karon sa mga AI hangyo aron makatubag base sa imong adlaw. Ipadala lamang sa gitakdang provider, kung magpadala ka og mensahe.</string>
