@@ -29,6 +29,17 @@ fun signingValue(property: String, envVar: String): String? =
 val releaseStoreFile = signingValue("storeFile", "DAYGRID_KEYSTORE_PATH")
 val hasReleaseSigning = !releaseStoreFile.isNullOrBlank()
 
+// Optional shared-secret token for the backend proxy (abuse friction only,
+// never a provider key). Validated BEFORE BuildConfig generation so a stray
+// shell command can never be baked into an APK/AAB. The value is never printed.
+val aiBackendToken: String = System.getenv("DAYGRID_AI_BACKEND_TOKEN")?.trim().orEmpty()
+if (aiBackendToken.isNotEmpty()) {
+    require(aiBackendToken.matches(Regex("[A-Za-z0-9._~+/=-]+"))) {
+        "DAYGRID_AI_BACKEND_TOKEN is malformed (contains whitespace or shell characters). " +
+            "Set it to the token value only."
+    }
+}
+
 android {
     namespace = "com.daygrid.app"
     compileSdk = 34
@@ -51,11 +62,8 @@ android {
         )
         // Optional abuse-friction shared secret for the backend proxy. This is
         // NOT the Gemini key and is inherently extractable from a client; it
-        // must never hold provider credentials.
-        buildConfigField(
-            "String", "AI_BACKEND_TOKEN",
-            "\"${System.getenv("DAYGRID_AI_BACKEND_TOKEN") ?: ""}\""
-        )
+        // must never hold provider credentials. Validated above.
+        buildConfigField("String", "AI_BACKEND_TOKEN", "\"$aiBackendToken\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
