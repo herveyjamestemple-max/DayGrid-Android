@@ -68,4 +68,18 @@ class BackendValidationTest {
     fun jsonString_escapesControlCharacters() {
         assertEquals("\"a\\\"b\\\\c\\nd\"", jsonString("a\"b\\c\nd"))
     }
+
+    @Test
+    fun modelOverride_replacesModelAndKeepsMessages() {
+        val out = applyModelOverride(validBody, "gemini-3.8-flash")
+        assertTrue(out.contains("\"model\":\"gemini-3.8-flash\""))
+        assertTrue(out.contains("hello"))
+        assertTrue(!out.contains("gpt-4o-mini"))
+    }
+
+    @Test
+    fun modelOverride_absent_leavesBodyUntouched() {
+        assertEquals(validBody, applyModelOverride(validBody, null))
+        assertEquals(validBody, applyModelOverride(validBody, " "))
+    }
 }

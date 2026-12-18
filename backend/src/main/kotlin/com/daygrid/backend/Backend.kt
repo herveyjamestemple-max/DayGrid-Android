@@ -45,7 +45,7 @@ fun main() {
     val port = System.getenv("DAYGRID_PORT")?.toIntOrNull() ?: 8787
     val apiKey = System.getenv("DAYGRID_AI_API_KEY").orEmpty()
     val baseUrl = System.getenv("DAYGRID_AI_BASE_URL") ?: "https://api.openai.com/v1"
-    val model = System.getenv("DAYGRID_AI_MODEL") ?: "gpt-4o-mini"
+    val modelOverride = System.getenv("DAYGRID_AI_MODEL")?.takeIf { it.isNotBlank() }
     val allowedModels = System.getenv("DAYGRID_AI_ALLOWED_MODELS")
         .orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
     val backendToken = System.getenv("DAYGRID_BACKEND_TOKEN").orEmpty()
@@ -58,7 +58,7 @@ fun main() {
     println("=== DayGrid Secure Backend Proxy ===")
     println("Port: $port")
     println("Upstream Base URL: $baseUrl")
-    println("Default Model: $model")
+    println("Model: ${modelOverride ?: "from client request (no override)"}")
     if (allowedModels.isNotEmpty()) println("Model allowlist: $allowedModels")
     println("API Key Present: ${apiKey.isNotBlank()}")
     println("Shared-secret auth: ${if (backendToken.isNotBlank()) "ENABLED" else "disabled (local dev)"}")
@@ -129,12 +129,18 @@ fun main() {
             }
 
             // Input validation: well-formed JSON with a sane messages array.
-            val validationError = validateChatRequest(String(rawBody, StandardCharsets.UTF_8), allowedModels)
+            val requestText = String(rawBody, StandardCharsets.UTF_8)
+            val validationError = validateChatRequest(requestText, allowedModels)
             if (validationError != null) {
                 status = 400
                 exchange.respondJson(status, """{"error":{"message":"$validationError"}}""")
                 return@createContext
             }
+
+            // DAYGRID_AI_MODEL, when set, is authoritative: the app's
+            // non-secret build-time model id never has to be rebuilt.
+            val outboundBody = applyModelOverride(requestText, modelOverride)
+                .toByteArray(StandardCharsets.UTF_8)
 
             // Forward upstream. Client headers (incl. any Authorization) are never relayed.
             val upstream = (URL(baseUrl.trimEnd('/') + "/chat/completions")
@@ -147,7 +153,7 @@ fun main() {
                 setRequestProperty("Authorization", "Bearer $apiKey")
             }
             try {
-                upstream.outputStream.use { it.write(rawBody) }
+                upstream.outputStream.use { it.write(outboundBody) }
                 status = upstream.responseCode
                 val stream = if (status in 200..299) upstream.inputStream else upstream.errorStream
                 val responseText = stream?.bufferedReader(StandardCharsets.UTF_8)?.readText().orEmpty()
@@ -206,6 +212,22 @@ internal fun validateChatRequest(body: String, allowedModels: Set<String>): Stri
         if (msg["content"]?.jsonPrimitive?.contentOrNull == null) return "Message content is required"
     }
     return null
+}
+
+/**
+ * When a backend model override is configured, it replaces the client's
+ * model id in the forwarded body (JSON is re-serialized, everything else is
+ * preserved). Returns the original text unchanged when no override is set.
+ */
+internal fun applyModelOverride(body: String, override: String?): String {
+    if (override.isNullOrBlank()) return body
+    val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return body
+    val updated = kotlinx.serialization.json.JsonObject(
+        root.toMutableMap().apply {
+            put("model", kotlinx.serialization.json.JsonPrimitive(override))
+        }
+    )
+    return updated.toString()
 }
 
 private fun HttpExchange.respondJson(status: Int, body: String) {

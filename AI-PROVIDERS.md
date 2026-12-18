@@ -62,7 +62,7 @@ For a physical device, run the backend on the same Wi-Fi and build with
 |---|---|
 | `DAYGRID_AI_API_KEY` | Upstream provider key (required for live replies) |
 | `DAYGRID_AI_BASE_URL` | Upstream OpenAI-compatible base URL |
-| `DAYGRID_AI_MODEL` | Informational default model |
+| `DAYGRID_AI_MODEL` | Model override: when set, the backend replaces the model id in every forwarded request (the app never needs rebuilding to switch models) |
 | `DAYGRID_AI_ALLOWED_MODELS` | Optional CSV allowlist of model ids |
 | `DAYGRID_BACKEND_TOKEN` | Optional shared secret (`X-DayGrid-Token`) |
 | `DAYGRID_RATE_LIMIT` | Requests/minute per client (default 30) |
@@ -88,9 +88,20 @@ HTTPS termination, backend authentication/abuse protection (shared secret or
 platform auth), rate limiting, managed secrets, and monitoring. No hosting is
 purchased or deployed; that requires the account holder's approval.
 
-## Provider comparison (research, prices change — verify)
+## Example: Gemini Developer API (OpenAI-compatible layer)
 
-| Option | Quality | Indicative cost | Free tier | Privacy notes |
+Config verified against Google's live docs (December 2026):
+
+- Base URL: `https://generativelanguage.googleapis.com/v1beta/openai`
+  (the backend appends `/chat/completions`)
+- Auth: `Authorization: Bearer <GEMINI_API_KEY>` (handled server-side)
+- Model: use a current GA model id, e.g. `gemini-3.8-flash`. Older ids such as
+  `gemini-2.0-flash` are discontinued. List what your key can access with
+  `GET https://generativelanguage.googleapis.com/v1beta/openai/models`.
+- `DAYGRID_AI_ALLOWED_MODELS`: optional. Leave unset (no allowlist), or if set,
+  include the exact model id.
+
+## Provider comparison (research, prices change — verify)| Option | Quality | Indicative cost | Free tier | Privacy notes |
 |---|---|---|---|---|
 | 9Router | Routes to many models | Depends on chosen model | Depends on account | Requests transit 9Router + upstream model provider |
 | OpenAI API | High | ~$0.15/1M in, ~$0.60/1M out (mini class) | None | API data not used for training by default |
