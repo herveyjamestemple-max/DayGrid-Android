@@ -46,7 +46,7 @@ fun main() {
     val port = System.getenv("DAYGRID_PORT")?.toIntOrNull()
         ?: System.getenv("PORT")?.toIntOrNull()
         ?: 8787
-    val apiKey = System.getenv("DAYGRID_AI_API_KEY").orEmpty()
+    val apiKey = normalizedApiKey(System.getenv("DAYGRID_AI_API_KEY"))
     val baseUrl = System.getenv("DAYGRID_AI_BASE_URL") ?: "https://api.openai.com/v1"
     val modelOverride = System.getenv("DAYGRID_AI_MODEL")?.takeIf { it.isNotBlank() }
     val allowedModels = System.getenv("DAYGRID_AI_ALLOWED_MODELS")
@@ -202,6 +202,13 @@ fun main() {
  * An all-whitespace value becomes empty, which disables auth as before.
  */
 internal fun normalizedBackendToken(raw: String?): String = raw?.trim().orEmpty()
+
+/**
+ * Normalizes the upstream provider API key: surrounding whitespace (a common
+ * dashboard paste artifact) would otherwise corrupt the Authorization header.
+ * Interior characters are preserved exactly; all-whitespace becomes empty.
+ */
+internal fun normalizedApiKey(raw: String?): String = raw?.trim().orEmpty()
 
 /**
  * The only upstream failure text Android clients ever receive. The raw

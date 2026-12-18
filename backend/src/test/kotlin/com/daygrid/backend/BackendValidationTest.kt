@@ -94,6 +94,24 @@ class BackendValidationTest {
         assertEquals("", normalizedBackendToken("   \n"))
     }
 
+    @Test
+    fun apiKey_isTrimmedBeforeAuthorizationHeader() {
+        // Leading/trailing whitespace never reaches the upstream header.
+        assertEquals(
+            "Bearer AQ.TEST_fake_gemini_key",
+            "Bearer " + normalizedApiKey("  AQ.TEST_fake_gemini_key\n")
+        )
+        assertEquals(
+            "Bearer AQ.TEST_fake_gemini_key",
+            "Bearer " + normalizedApiKey("\tAQ.TEST_fake_gemini_key ")
+        )
+        // Interior characters are preserved exactly.
+        assertEquals("a-b_c.1", normalizedApiKey(" a-b_c.1 "))
+        // Missing or all-whitespace values remain empty (no bogus Bearer header).
+        assertEquals("", normalizedApiKey(null))
+        assertEquals("", normalizedApiKey("  \n\t"))
+    }
+
     // --- Error sanitization -------------------------------------------------
 
     private val geminiKey = "AQ.TEST_fake_gemini_key"
