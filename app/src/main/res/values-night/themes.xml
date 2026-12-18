@@ -7,7 +7,7 @@
         <item name="android:colorBackground">@color/bg_primary</item>
         <item name="android:statusBarColor">@color/bg_primary</item>
         <item name="android:navigationBarColor">@color/bg_primary</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <!-- windowLightNavigationBar moved to values-night-v27 (requires API 27) -->
     </style>
 </resources>

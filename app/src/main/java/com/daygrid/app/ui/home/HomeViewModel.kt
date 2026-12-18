@@ -20,6 +20,17 @@ class HomeViewModel(
     private val taskRepo: TaskRepository
 ) : ViewModel() {
 
+    /** True after the first real dashboard emission (drives skeleton vs content). */
+    private val _isLoaded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val isLoaded: kotlinx.coroutines.flow.StateFlow<Boolean> = _isLoaded
+
+    init {
+        viewModelScope.launch {
+            runCatching { todayHabits.first() }
+            _isLoaded.value = true
+        }
+    }
+
     val today = DateUtils.getStartOfDay(System.currentTimeMillis())
 
     val todayHabits: Flow<List<HabitWithCompletion>> = combine(

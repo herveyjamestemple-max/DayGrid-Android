@@ -29,6 +29,17 @@ fun signingValue(property: String, envVar: String): String? =
 val releaseStoreFile = signingValue("storeFile", "DAYGRID_KEYSTORE_PATH")
 val hasReleaseSigning = !releaseStoreFile.isNullOrBlank()
 
+// Optional shared-secret token for the backend proxy (abuse friction only,
+// never a provider key). Validated BEFORE BuildConfig generation so a stray
+// shell command can never be baked into an APK/AAB. The value is never printed.
+val aiBackendToken: String = System.getenv("DAYGRID_AI_BACKEND_TOKEN")?.trim().orEmpty()
+if (aiBackendToken.isNotEmpty()) {
+    require(aiBackendToken.matches(Regex("[A-Za-z0-9._~+/=-]+"))) {
+        "DAYGRID_AI_BACKEND_TOKEN is malformed (contains whitespace or shell characters). " +
+            "Set it to the token value only."
+    }
+}
+
 android {
     namespace = "com.daygrid.app"
     compileSdk = 34
@@ -37,8 +48,22 @@ android {
         applicationId = "com.daygrid.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "2.0.0"
+        // AI proxy configuration (2.0): the app talks ONLY to the secure DayGrid
+        // backend proxy and carries zero provider credentials.
+        // - debug:  local emulator host by default (http://10.0.2.2:8787)
+        // - release: NO localhost fallback. A production HTTPS URL must be
+        //   supplied via DAYGRID_AI_PROXY_URL; otherwise the assistant honestly
+        //   reports "not configured". See backend/DEPLOYMENT.md.
+        buildConfigField(
+            "String", "AI_MODEL",
+            "\"${System.getenv("DAYGRID_AI_MODEL") ?: "gemini-3.8-flash"}\""
+        )
+        // Optional abuse-friction shared secret for the backend proxy. This is
+        // NOT the Gemini key and is inherently extractable from a client; it
+        // must never hold provider credentials. Validated above.
+        buildConfigField("String", "AI_BACKEND_TOKEN", "\"$aiBackendToken\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -64,10 +89,20 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Production backend only. No localhost fallback in release builds.
+            buildConfigField(
+                "String", "AI_BASE_URL",
+                "\"${System.getenv("DAYGRID_AI_PROXY_URL") ?: ""}\""
+            )
         }
         debug {
             isDebuggable = true
             isMinifyEnabled = false
+            // Local development backend (emulator -> host loopback).
+            buildConfigField(
+                "String", "AI_BASE_URL",
+                "\"${System.getenv("DAYGRID_AI_PROXY_URL") ?: "http://10.0.2.2:8787"}\""
+            )
         }
     }
 

@@ -1,5 +1,137 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (2.0.0, request normalization) — fix Gemini HTTP 400 "ending with a model turn"
+
+- **Root cause (reproduced against the live provider):** the 8-message request
+  window can end with an assistant turn (e.g. Retry after a stored reply), and
+  Gemini's OpenAI-compatible layer rejects that with HTTP 400
+  `INVALID_ARGUMENT: Requests ending with a model turn are not supported.`
+- **Fix:** `buildRequestMessages` now trims the API request to the newest user
+  message. Trailing assistant turns are excluded **only from the request** -
+  Room storage, the UI conversation and ordering are untouched.
+- Verified against the provider: leading-assistant and consecutive same-role
+  turns are accepted (200), so they are preserved rather than over-normalized.
+- **+9 regression tests** (assistant-ending history, user-ending, interrupted/
+  cancelled/retried, consecutive roles, cap-then-trim, only-assistant fallback,
+  ordering, non-mutation, context summary). App unit **94/94**, backend 23/23.
+- `reasoning_effort: low` experiment: **INCONCLUSIVE** (provider returned
+  503/429 during all attempts) - not adopted, production unchanged.
+
+## 2026-12-18 (2.0.0, finalization) — code-review follow-ups
+
+- **Backend**: the upstream connection is now disconnected *before* the retry
+  backoff (previously held open up to 5 s). Retry policy unchanged: max 2
+  attempts, only 503/429, never 401/403/400/500/502 or timeouts.
+- **Android**: upstream provider failures are now distinguished from DayGrid
+  backend auth errors using the backend's sanitized `upstreamStatus` field
+  (`AiException.ProviderError`), with accurate messages for provider 401/403,
+  429, 503, 502/504 and other 5xx. No provider text or credentials shown.
+- **Assistant UX**: the Retry action is hidden after a user cancellation
+  ("Request canceled"); cancellation and request gating behavior unchanged.
+- **Tests**: app unit **77/77**, backend **23/23**. The new provider-error
+  tests caught a real defect (upstreamStatus was parsed from the wrong JSON
+  level), which is fixed. Builds: `assembleDebug`, `assembleRelease`,
+  `bundleRelease`, `lintDebug` all pass.
+
+## 2026-12-18 (2.0.0, AI reliability phase) — timeout hierarchy, bounded retry, duplicate protection, clearer errors
+
+- **Timeout hierarchy**: backend upstream read timeout 60 s → **90 s**;
+  Android read timeout 60 s → **105 s** (connect stays 15 s), so the
+  backend's honest 502 can reach the app before it gives up.
+- **Bounded retry in the backend**: max 2 attempts, only for clean 503/429
+  rejections, backoff + jitter honoring `Retry-After` (capped 5 s). Never for
+  401/403/400 or ambiguous timeouts (prevents duplicate generation).
+- **Duplicate prevention**: `RequestGate` (monotonic request ids) drops
+  stale/cancelled completions before persisting; Retry cancels the previous
+  job; Cancel invalidates in-flight work and shows "Request canceled".
+- **Clearer, safe error messages**: provider high demand (503), provider did
+  not respond in time (502), rate limit (429), timeout, cancellation.
+- **Observability**: per-attempt sanitized upstream status + duration logs.
+- **Tests**: app unit **75/75**, backend **23/23** (retry policy, retry-after
+  cap, mock-upstream retry/no-retry/timeout, gate stale-completion, existing
+  auth/redaction/validation suites).
+- **Not changed**: Gemini endpoint, model, Render configuration, auth protocol.
+  Streaming assessed but not implemented.
+
+## 2026-12-18 (2.0.0, AI completion phase) — Secure backend, assistant polish, real error taxonomy
+
+### Security architecture (breaking change from the earlier groundwork)
+- **No AI credentials in the Android app.** Removed `AI_API_KEY` from
+  `BuildConfig`; the app now talks only to a backend proxy URL
+  (`DAYGRID_AI_PROXY_URL`, default `http://10.0.2.2:8787`).
+- **New `backend/` module** (Kotlin/JVM): holds `DAYGRID_AI_API_KEY`
+  server-side, validates requests, enforces a 256 KiB body cap, per-client
+  rate limits, upstream timeouts, optional model allowlist and optional
+  shared-secret auth, normalizes provider errors and logs only method/path/
+  status/duration. 9 unit tests.
+- **Network policy**: added the `INTERNET` permission (AI-only usage; all
+  local features stay offline) and a network-security config that permits
+  cleartext **only** for local development hosts (`10.0.2.2`, localhost,
+  127.0.0.1) — production endpoints must be HTTPS.
+
+### Assistant UX
+- Markdown-lite rendering (headings/lists/bold/italic/inline code/code
+  blocks) via a dependency-free parser (8 unit tests).
+- Per-message timestamps, entrance animations, auto-scroll, IME-aware
+  layout, new-conversation action, clear-with-confirmation.
+- Draft survives process death (`SavedStateHandle`); 2,000-char input cap;
+  duplicate-send guard; retry re-attempts the request without re-inserting
+  the user message; cancel while sending.
+
+### Error taxonomy (honest states)
+- Distinct typed failures: offline, backend unreachable, unauthorized,
+  rate limited, server error, generic HTTP, timeout, invalid response.
+- 10 provider integration tests against a real local HTTP server cover
+  success parsing, request serialization, malformed/empty responses, 401,
+  429, 500, generic status, timeout and connection refused.
+
+### Verification
+- App unit tests **71/71**, backend **9/9**, `lintDebug` clean, debug +
+  unsigned release APK + AAB built.
+- Instrumented suite **10/10** on the API 34 emulator (DAO + all migrations).
+- Backend proxy verified end-to-end with a mock upstream (Android-free):
+  health, forwarding with server-side Bearer key, 400 validation, 405, 413
+  cap. **Live AI remains BLOCKED** (no `DAYGRID_AI_API_KEY` in this
+  environment) and is not claimed as verified.
+
+### Final visual pass (emulator, light + dark)
+- Fixed: summary-card rows collided (missing `fillMaxWidth`), flat gray
+  empty-state icons (now brand-tinted in a primary-container circle),
+  white status bar in dark mode when the in-app theme differed from the
+  system theme (bar appearance now follows the actual theme; night themes
+  corrected), misleading "Provider connected" label (now "Backend endpoint
+  configured").
+- Screens inspected: Home, Habits, Tasks, task form, Calendar, Statistics,
+  Settings, Assistant, Help & Tips, in both themes.
+
+## 2026-12-18 (2.0.0) — Premium transformation: brand identity, motion/loading, offline mode, AI groundwork
+
+Branch `feature/2.0-transformation`. Version **2.0.0** (code 3).
+
+### Priority 1 — Brand Identity & Design System
+- **Brand mark redesign**: ascending-days grid mark (adaptive foreground + monochrome layer + high-res store PNGs regenerated).
+- **Design system tokens**: unified typography scale, shape scale, surface-container tiers (surfaceLow/surface/surfaceHigh/surfaceHighest), and consistent 8dp spacing scale.
+- **Splash & Onboarding polish**: enlarged brand tile sizing on splash and onboarding screens for a premium feel.
+
+### Priority 2 — Loading & Motion Systems
+- **Skeleton / shimmer loading components**: smooth placeholder views during data load across Home, Habits, Tasks, Calendar, and Statistics.
+- **Typing indicator**: genuine animated dots component for AI assistant interaction.
+- **Transition animations**: custom screen transitions (fade/slide) respecting the global system/app animation preference.
+
+### Priority 3 — Automatic Offline Mode
+- **Validated connectivity monitor**: `ConnectivityMonitor` using `NetworkCallback` (StateFlow of internet availability without polling).
+- **Polite offline banner**: subtle notification bar in MainActivity indicating when the device is offline, with automatic dismissal when connection returns. Local database remains fully functional as the source of truth.
+
+### Priority 4 — Real Conversational AI Assistant (Option A)
+- **Modular provider architecture**: `AiProvider` interface with `UnconfiguredAiProvider` (honest default showing "not configured") and `HttpAiProvider` (OpenAI-compatible `HttpURLConnection` client utilizing build-time `DAYGRID_AI_*` env vars).
+- **Database v4**: `ai_messages` table and `MIGRATION_3_4` (offline-verified against schema 4.json).
+- **Context-sharing opt-in**: Settings preference defaulting to OFF for privacy.
+- **Assistant UI**: dedicated chat screen with history, typing indicator, error/retry states, suggested prompts, and Home entry pill.
+
+### Priority 5 — Documentation & Release
+- Renamed static Guide to **"Help & Tips"** (kept separate from AI assistant).
+- Complete emulator QA verification (API 34), unit tests (**52/52 passing**), and unsigned release APK/AAB builds (`app-release-unsigned.apk`, `app-release.aab`).
+
 ## 2026-12-18 (1.1.0) — Experience expansion: subtasks, recurrence, weekly goals, Guide, dashboard
 
 Branch `feature/1.1.0` off the verified 1.0.0 baseline (`7f77d8a`, `master`

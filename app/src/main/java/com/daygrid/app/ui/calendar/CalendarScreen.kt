@@ -61,6 +61,7 @@ fun CalendarScreen(
     viewModel: CalendarViewModel,
     modifier: Modifier = Modifier
 ) {
+    val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val cells by viewModel.cells.collectAsStateWithLifecycle()
     val detail by viewModel.detail.collectAsStateWithLifecycle()
     val monthStart by viewModel.displayedMonth.collectAsStateWithLifecycle()
@@ -106,6 +107,11 @@ fun CalendarScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
+            if (!isLoaded) {
+                com.daygrid.app.ui.components.SkeletonBox(
+                    modifier = Modifier.fillMaxWidth().height(360.dp)
+                )
+            } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -296,6 +302,7 @@ fun CalendarScreen(
                 }
             }
             Spacer(modifier = Modifier.height(32.dp))
+            }
         }
     }
 

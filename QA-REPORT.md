@@ -11,7 +11,29 @@ Last updated: 2026-12-17
   → No runtime/device verification was possible this session. Nothing below
   claims device testing.
 
-## Verification performed
+## 2.0.0 Product Transformation Verification (`feature/2.0-transformation`)
+
+- **AI assistant completion (secure backend phase)**:
+  - **Backend proxy** (`backend/`): key stays server-side; input validation (1–50 messages, roles, content, optional model allowlist), 256 KiB body cap, 15s/60s upstream timeouts, per-client rate limit (429 + Retry-After), optional shared-secret auth, normalized provider errors, safe access logs (no contents/credentials). **9/9 backend unit tests**.
+  - **Android client**: no credentials anywhere in the app; typed error taxonomy (offline / backend unavailable / unauthorized / rate limited / server / timeout / invalid response) mapped to distinct honest messages; 1 MB response cap; 2,000-char input limit; unsent draft survives process death (SavedStateHandle); duplicate-send guard; retry without re-inserting the user message. **10/10 provider integration tests** against a real local HTTP server (parsing + every error class), **8/8 markdown renderer tests**.
+  - **Assistant UI**: markdown-lite rendering, per-message timestamps, entrance animations, auto-scroll, IME-aware layout, suggested prompts only before the conversation starts, new-conversation + clear with confirmation, typing indicator, cancel while sending.
+  - **Privacy**: context sharing defaults OFF and is re-asserted by a Robolectric test; only today's titles/states are shared when enabled.
+  - **Unit tests (app)**: **71/71 PASS** (previous 52 + provider 10 + markdown 8 + privacy 1). Backend: **9/9**. `lintDebug` clean; debug APK, unsigned release APK and AAB all built.
+  - **Live AI**: **BLOCKED** — no `DAYGRID_AI_API_KEY` is configured in this environment, so no genuine model response has been observed in the app. Setup: see AI-PROVIDERS.md ("Running the backend locally"). The proxy chain itself is verified end-to-end against a mock upstream (no real provider contacted).
+- **Final visual QA sweep (emulator, light + dark)**:
+  - Screens inspected: Home, Habits, Tasks, task form, Calendar, Statistics, Settings, Assistant, Help & Tips.
+  - Defects found and fixed: summary-card rows lacked `fillMaxWidth` (label and counter collided), empty-state icons were flat gray blobs (now brand-tinted icon in a primary-container circle), dark-mode status bar stayed white with dark icons when the in-app theme differed from the system theme (runtime bar appearance now follows the actual theme; night themes corrected), Settings said "Provider connected" when only a backend URL exists (now "Backend endpoint configured").
+  - Regression on emulator: task created via the form, completed, and moved to the Completed section; conversation history survived cold restart; offline error + retry after reconnect produced exactly one reply.
+  - Instrumented tests on the emulator: **10/10 PASS** (DAO persistence ×5 + migrations 1→2, 2→3, 1→3, 3→4, 1→4).
+  - **Live AI (Gemini)**: user-verified on the emulator (`gemini-3.8-flash` via backend, genuine model reply). During agent re-checks the provider returned transient 503/timeout responses, which the app surfaced honestly with Retry. Model override, context-sharing default OFF and credential isolation remain automated-tested.
+- **Unit tests**: **52/52 PASS** (DateUtils 7, StreakCalculator 9, ReminderTimeCalculator 11, BackupData 5, Robolectric persistence/subtask/recurrence 9, SettingsRepository 1, AiContextSummary 3).
+- **Instrumented tests on emulator (API 34)**: DAO persistence + MigrationTest 1→2, 2→3, 1→3, 3→4, 1→4.
+- **Brand Identity & Design System**: Ascending-days brand mark (adaptive foreground + monochrome layer + store PNGs), design tokens (typography scale, shape scale, surface tiers, spacing tokens), enlarged brand tile sizing on splash and onboarding.
+- **Loading & Motion Systems**: Shimmer skeleton placeholder components, typing indicator, genuine first-emission `isLoaded` wiring across Home/Habits/Tasks/Calendar/Statistics, fade/slide NavHost transitions respecting animation preference.
+- **Automatic Offline Mode**: `ConnectivityMonitor` (validated internet via NetworkCallback), polite offline banner in MainActivity, fully functional offline-first Room DB.
+- **Real Conversational AI Assistant (Option A)**: `AiProvider` abstraction, `HttpAiProvider` (OpenAI-compatible `HttpURLConnection`), `UnconfiguredAiProvider` (honest unconfigured state), DB v4 (`ai_messages` + MIGRATION_3_4 offline-verified against schema 4.json), context-sharing opt-in setting, Assistant chat UI.
+- **Help & Tips**: Static Guide renamed to "Help & Tips" and kept separate from AI.
+- **Release artifacts**: Version 2.0.0 (code 3), unsigned release APK (2.7 MB) and AAB (5.4 MB) regenerated via `assembleRelease bundleRelease`.
 
 | Check | Command | Result |
 |---|---|---|

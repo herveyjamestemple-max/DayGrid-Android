@@ -248,4 +248,53 @@ class RobolectricPersistenceTest {
         assertEquals(1, db.subtaskDao().getSubtasksForTask(restored.id).first().size)
         db.close()
     }
+
+    @Test
+    fun aiMessages_persistInOrderAndClear() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = AiRepository(db.aiMessageDao())
+
+        repo.append(AiRole.USER, "hello")
+        repo.append(AiRole.ASSISTANT, "hi there")
+        val messages = repo.getMessages().first()
+        assertEquals(2, messages.size)
+        assertEquals(AiRole.USER, messages[0].role)
+        assertEquals("hi there", messages[1].content)
+
+        repo.clearHistory()
+        assertEquals(emptyList<AiMessage>(), repo.getMessages().first())
+        db.close()
+    }
+
+    @Test
+    fun aiContextWindow_limitsRequestButKeepsFullHistoryStored() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = AiRepository(db.aiMessageDao())
+
+        repeat(20) { index ->
+            repo.append(if (index % 2 == 0) AiRole.USER else AiRole.ASSISTANT, "message $index")
+        }
+        val stored = repo.getMessages().first()
+        assertEquals(20, stored.size)
+
+        // The API request is capped to the newest 8 (+ system prompt) and
+        // normalized to end with a user turn...
+        val request = com.daygrid.app.ui.assistant.buildRequestMessages(stored, null)
+        assertTrue(request.size <= 9)
+        assertEquals(AiRole.SYSTEM, request.first().role)
+        assertEquals(AiRole.USER, request.last().role)
+        assertTrue(stored.takeLast(8).map { it.content }.containsAll(request.drop(1).map { it.content }))
+
+        // ...while nothing was deleted from local storage.
+        assertEquals(20, repo.getMessages().first().size)
+        db.close()
+    }
 }

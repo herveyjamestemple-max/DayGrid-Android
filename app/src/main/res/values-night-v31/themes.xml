@@ -7,8 +7,8 @@
         <item name="android:colorBackground">@color/bg_primary</item>
         <item name="android:statusBarColor">@color/bg_primary</item>
         <item name="android:navigationBarColor">@color/bg_primary</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
 
         <!-- Android 12+ branded splash (icon: DayGrid 3x3 grid mark) -->
         <item name="android:windowSplashScreenBackground">@color/bg_primary</item>
@@ -16,3 +16,4 @@
         <item name="android:windowSplashScreenAnimationDuration">400</item>
     </style>
 </resources>
+

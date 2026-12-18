@@ -56,8 +56,10 @@ fun HomeScreen(
     onNavigateToStatistics: () -> Unit,
     onAddHabit: () -> Unit,
     onAddTask: () -> Unit,
-    onOpenGuide: () -> Unit = {}
+    onOpenGuide: () -> Unit = {},
+    onOpenAssistant: () -> Unit = {}
 ) {
+    val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val todayHabits by viewModel.todayHabits.collectAsStateWithLifecycle(initialValue = emptyList())
     val todayTasks by viewModel.todayTasks.collectAsStateWithLifecycle(initialValue = emptyList())
     val overdueTasks by viewModel.overdueTasks.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -93,6 +95,12 @@ fun HomeScreen(
                         style = androidx.compose.material3.MaterialTheme.typography.labelLarge
                     )
                 }
+                androidx.compose.material3.TextButton(onClick = onOpenAssistant) {
+                    Text(
+                        text = "✦ " + stringResource(R.string.assistant_short),
+                        style = androidx.compose.material3.MaterialTheme.typography.labelLarge
+                    )
+                }
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
@@ -103,6 +111,11 @@ fun HomeScreen(
         // Scrollable content
         androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
 
+        if (!isLoaded) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                com.daygrid.app.ui.components.ListSkeleton(count = 4)
+            }
+        } else {
         LazyColumn(
             state = scrollState,
             modifier = Modifier.fillMaxSize(),
@@ -286,6 +299,7 @@ fun HomeScreen(
                 )
             }
         }
+        }
     }
 }
 
@@ -305,6 +319,7 @@ fun DailySummaryCard(
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -329,6 +344,7 @@ fun DailySummaryCard(
                 // Habits Progress
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
@@ -355,6 +371,7 @@ fun DailySummaryCard(
                 // Tasks Progress
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(

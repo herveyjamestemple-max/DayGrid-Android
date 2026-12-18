@@ -39,6 +39,20 @@ class Converters {
     }
 
     @TypeConverter
+    fun fromAiRole(value: AiRole?): String {
+        return value?.name ?: AiRole.USER.name
+    }
+
+    @TypeConverter
+    fun toAiRole(value: String): AiRole {
+        return try {
+            AiRole.valueOf(value)
+        } catch (e: IllegalArgumentException) {
+            AiRole.USER
+        }
+    }
+
+    @TypeConverter
     fun fromCalendar(value: Calendar?): Long {
         return value?.timeInMillis ?: 0L
     }

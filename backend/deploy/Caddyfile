@@ -1,0 +1,16 @@
+# Caddy reverse proxy for the DayGrid AI backend (VPS option).
+# Caddy obtains and renews HTTPS certificates automatically.
+# Replace ai.example.com with the real domain once one exists (none purchased).
+ai.example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8787
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+    log {
+        output file /var/log/caddy/daygrid-ai.log
+        format json
+    }
+}

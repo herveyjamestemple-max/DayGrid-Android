@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -68,6 +69,9 @@ class CalendarViewModel(
     val weekStart: StateFlow<Int> = settingsRepo.weekStart
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 1)
 
+    private val _isLoaded = MutableStateFlow(false)
+    val isLoaded: StateFlow<Boolean> = _isLoaded
+
     val cells: StateFlow<List<CalendarDayUi>> = combine(
         monthStart.flatMapLatest { start ->
             val end = DateUtils.getMonthEnd(start)
@@ -105,7 +109,8 @@ class CalendarViewModel(
                 dueTasks = dueByDate[date] ?: 0
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.onEach { _isLoaded.value = true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val detail: StateFlow<DayDetail> = selectedDate.flatMapLatest { date ->
         combine(

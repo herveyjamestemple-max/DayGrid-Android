@@ -1,6 +1,6 @@
 # DayGrid Android — Development Document
 
-Last updated: 2026-12-18 (1.1.0 cycle) · Branch `feature/1.1.0`: DB v3 (subtasks, task recurrence, habit weeklyGoal; MIGRATION_2_3 verified), Guide, dashboard, calendar/stats polish. 48/48 unit tests, instrumented 8/8 on emulator, lint clean, release+bundle built (1.1.0 code 2, unsigned). Device QA found+fixed a Compose slot-table crash (labelled returns in inline scopes — never use `return@Line/Column/Scaffold` in composables; use if/else). Production signing still pending guardian keystore (see PLAY-STORE.md). See ROADMAP.md and QA-REPORT.md.
+Last updated: 2026-12-18 (2.0.0 AI completion) · Branch `feature/2.0-transformation`. Secure AI architecture: the Android app holds **no** provider credentials and talks only to the `backend/` proxy (Kotlin/JVM, port 8787), which keeps `DAYGRID_AI_API_KEY` server-side. Assistant has markdown rendering, timestamps, draft survival via SavedStateHandle, and an honest error taxonomy (offline / backend down / auth / rate limit / server / timeout / bad response). App unit tests 71/71, backend 9/9, lint clean, debug + unsigned release APK/AAB built. **Live AI is BLOCKED** until a real 9Router key is set locally (see AI-PROVIDERS.md) — no genuine model response has been observed yet. Production signing still pending guardian keystore (see PLAY-STORE.md). See ROADMAP.md and QA-REPORT.md.
 
 ## Build environment (verified 2026-12-17)
 

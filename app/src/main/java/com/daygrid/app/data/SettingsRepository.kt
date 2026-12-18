@@ -102,4 +102,11 @@ class SettingsRepository(context: Context) {
 
     suspend fun setSyncEnabled(enabled: Boolean) =
         dataStore.edit { it[SettingsKeys.SYNC_ENABLED] = enabled }
+
+    // AI context sharing (opt-in; default off)
+    val aiContextEnabled: Flow<Boolean> = dataStore.data
+        .map { it[SettingsKeys.AI_CONTEXT_ENABLED] ?: DefaultSettings.AI_CONTEXT_ENABLED }
+
+    suspend fun setAiContextEnabled(enabled: Boolean) =
+        dataStore.edit { it[SettingsKeys.AI_CONTEXT_ENABLED] = enabled }
 }

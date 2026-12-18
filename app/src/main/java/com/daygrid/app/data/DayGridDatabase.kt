@@ -56,15 +56,32 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/**
+ * v3 -> v4 (2.0): DayGrid Assistant conversation storage (local only).
+ * New table only — no existing data touched.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ai_messages` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`role` TEXT NOT NULL, `content` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_ai_messages_createdAt` ON `ai_messages` (`createdAt`)"
+        )
+    }
+}
+
 @Database(
     entities = [
         Category::class,
         Habit::class,
         HabitCompletion::class,
         Task::class,
-        Subtask::class
+        Subtask::class,
+        AiMessage::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -74,6 +91,7 @@ abstract class DayGridDatabase : RoomDatabase() {
     abstract fun habitCompletionDao(): HabitCompletionDao
     abstract fun taskDao(): TaskDao
     abstract fun subtaskDao(): SubtaskDao
+    abstract fun aiMessageDao(): AiMessageDao
 
     companion object {
         @Volatile private var INSTANCE: DayGridDatabase? = null
@@ -89,7 +107,7 @@ abstract class DayGridDatabase : RoomDatabase() {
                     // through explicit migrations above so user data is never
                     // silently wiped. A missing migration now fails loudly
                     // (caught in QA) instead of destroying data.
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .addCallback(DatabaseCallback())
                     .build()
                 INSTANCE = instance

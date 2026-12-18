@@ -20,7 +20,8 @@ class SettingsViewModel(
     private val appContext: Context,
     private val settingsRepo: SettingsRepository,
     private val categoryRepo: CategoryRepository,
-    private val db: DayGridDatabase
+    private val db: DayGridDatabase,
+    private val aiRepo: com.daygrid.app.data.AiRepository
 ) : ViewModel() {
 
     val theme: StateFlow<Int> = settingsRepo.theme
@@ -35,6 +36,20 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     val animationEnabled: StateFlow<Boolean> = settingsRepo.animationEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+    val aiContextEnabled: StateFlow<Boolean> = settingsRepo.aiContextEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** True when a provider key was supplied at build time (env). */
+    val aiConfigured: Boolean = com.daygrid.app.ai.AiProviderFactory.isConfigured()
+    val aiProviderHost: String? = com.daygrid.app.ai.AiProviderFactory.configuredHost()
+
+    fun setAiContextEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepo.setAiContextEnabled(enabled) }
+    }
+
+    fun clearAiHistory() {
+        viewModelScope.launch { aiRepo.clearHistory() }
+    }
     val lastBackupTimestamp: StateFlow<Long> = settingsRepo.lastBackupTimestamp
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
 

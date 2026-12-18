@@ -3,6 +3,8 @@ package com.daygrid.app.ui
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.daygrid.app.data.CategoryRepository
 import com.daygrid.app.data.DayGridDatabase
 import com.daygrid.app.data.HabitRepository
@@ -31,6 +33,7 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
     }
     private val taskRepo by lazy { TaskRepository(db.taskDao(), db.subtaskDao(), db) }
     private val settingsRepo by lazy { SettingsRepository(appContext) }
+    private val aiRepo by lazy { com.daygrid.app.data.AiRepository(db.aiMessageDao()) }
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
@@ -41,7 +44,27 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
             CalendarViewModel(appContext, habitRepo, taskRepo, categoryRepo, settingsRepo) as T
         StatisticsViewModel::class.java -> StatisticsViewModel(habitRepo, taskRepo) as T
         SettingsViewModel::class.java ->
-            SettingsViewModel(appContext, settingsRepo, categoryRepo, db) as T
+            SettingsViewModel(appContext, settingsRepo, categoryRepo, db, aiRepo) as T
+        com.daygrid.app.ui.assistant.AssistantViewModel::class.java ->
+            com.daygrid.app.ui.assistant.AssistantViewModel(
+                androidx.lifecycle.SavedStateHandle(),
+                appContext, aiRepo, habitRepo, taskRepo, settingsRepo
+            ) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
+
+    /**
+     * Overload used by `viewModel()` inside Navigation Compose: the assistant
+     * gets a real SavedStateHandle so unsent drafts survive process death.
+     */
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T =
+        if (modelClass == com.daygrid.app.ui.assistant.AssistantViewModel::class.java) {
+            com.daygrid.app.ui.assistant.AssistantViewModel(
+                extras.createSavedStateHandle(),
+                appContext, aiRepo, habitRepo, taskRepo, settingsRepo
+            ) as T
+        } else {
+            create(modelClass)
+        }
 }

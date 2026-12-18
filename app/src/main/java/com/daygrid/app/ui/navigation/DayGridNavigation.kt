@@ -43,6 +43,7 @@ object Routes {
     const val STATISTICS = "statistics"
     const val SETTINGS = "settings"
     const val GUIDE = "guide"
+    const val ASSISTANT = "assistant"
 
     fun habits(initialTab: String = "habits", create: Boolean = false) =
         "habits?tab=$initialTab&create=$create"
@@ -55,7 +56,10 @@ private data class BottomDestination(
 )
 
 @Composable
-fun DayGridNavigation(factory: ViewModelProvider.Factory) {
+fun DayGridNavigation(
+    factory: ViewModelProvider.Factory,
+    animateTransitions: Boolean = true
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -105,7 +109,51 @@ fun DayGridNavigation(factory: ViewModelProvider.Factory) {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(padding),
+            // Motion system (2.0): consistent fade + subtle horizontal slide,
+            // disabled entirely when the user turned animations off.
+            enterTransition = {
+                if (animateTransitions) {
+                    androidx.compose.animation.fadeIn(
+                        androidx.compose.animation.core.tween(220)
+                    ) + androidx.compose.animation.slideInHorizontally(
+                        androidx.compose.animation.core.tween(260)
+                    ) { it / 8 }
+                } else {
+                    androidx.compose.animation.EnterTransition.None
+                }
+            },
+            exitTransition = {
+                if (animateTransitions) {
+                    androidx.compose.animation.fadeOut(
+                        androidx.compose.animation.core.tween(180)
+                    )
+                } else {
+                    androidx.compose.animation.ExitTransition.None
+                }
+            },
+            popEnterTransition = {
+                if (animateTransitions) {
+                    androidx.compose.animation.fadeIn(
+                        androidx.compose.animation.core.tween(220)
+                    ) + androidx.compose.animation.slideInHorizontally(
+                        androidx.compose.animation.core.tween(260)
+                    ) { -it / 8 }
+                } else {
+                    androidx.compose.animation.EnterTransition.None
+                }
+            },
+            popExitTransition = {
+                if (animateTransitions) {
+                    androidx.compose.animation.fadeOut(
+                        androidx.compose.animation.core.tween(180)
+                    ) + androidx.compose.animation.slideOutHorizontally(
+                        androidx.compose.animation.core.tween(260)
+                    ) { it / 8 }
+                } else {
+                    androidx.compose.animation.ExitTransition.None
+                }
+            }
         ) {
             composable(Routes.HOME) {
                 val homeVm: HomeViewModel = viewModel(factory = factory)
@@ -117,7 +165,8 @@ fun DayGridNavigation(factory: ViewModelProvider.Factory) {
                     onNavigateToStatistics = { navigateTopLevel(Routes.STATISTICS) },
                     onAddHabit = { navigateTopLevel(Routes.habits("habits", create = true)) },
                     onAddTask = { navigateTopLevel(Routes.habits("tasks", create = true)) },
-                    onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }
+                    onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } },
+                    onOpenAssistant = { navController.navigate(Routes.ASSISTANT) { launchSingleTop = true } }
                 )
             }
             composable(
@@ -156,6 +205,14 @@ fun DayGridNavigation(factory: ViewModelProvider.Factory) {
                 SettingsScreen(
                     viewModel = settingsVm,
                     onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }
+                )
+            }
+            composable(Routes.ASSISTANT) {
+                val assistantVm: com.daygrid.app.ui.assistant.AssistantViewModel =
+                    viewModel(factory = factory)
+                com.daygrid.app.ui.assistant.AssistantScreen(
+                    viewModel = assistantVm,
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable(Routes.GUIDE) {

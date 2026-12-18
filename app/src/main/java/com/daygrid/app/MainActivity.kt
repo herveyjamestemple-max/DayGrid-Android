@@ -4,15 +4,23 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -30,6 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -95,12 +106,28 @@ class MainActivity : AppCompatActivity() {
                 2 -> true
                 else -> null // system
             }
+            val resolvedDark = darkTheme ?: androidx.compose.foundation.isSystemInDarkTheme()
 
-            DayGridTheme(darkTheme = darkTheme) {
+            // Edge-to-edge: keep the system bars transparent and flip icon
+            // appearance to match the ACTUAL in-app theme (which can differ
+            // from the system setting when the user forces light/dark).
+            androidx.compose.runtime.SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !resolvedDark
+                    isAppearanceLightNavigationBars = !resolvedDark
+                }
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            }
+
+            DayGridTheme(darkTheme = resolvedDark) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        OfflineBanner()
+                        Box(modifier = Modifier.weight(1f)) {
                     when (onboardingCompleted) {
                         null -> BrandSplash(animate = animationsEnabled)
                         false -> {
@@ -115,9 +142,54 @@ class MainActivity : AppCompatActivity() {
                                 }
                             )
                         }
-                        true -> DayGridNavigation(factory = viewModelFactory)
+                        true -> DayGridNavigation(
+                            factory = viewModelFactory,
+                            animateTransitions = animationsEnabled
+                        )
+                    }
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Automatic offline-mode banner (2.0): appears only while the device has no
+ * validated internet, reassures that local work continues, and disappears
+ * on reconnect. Polite live region; never blocks interaction.
+ */
+@Composable
+private fun OfflineBanner() {
+    val online by com.daygrid.app.network.ConnectivityMonitor.isOnline
+        .collectAsStateWithLifecycle()
+    AnimatedVisibility(
+        visible = !online,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically()
+    ) {
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { liveRegion = LiveRegionMode.Polite }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "⚠",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    text = stringResource(R.string.offline_message),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
     }
@@ -161,7 +233,7 @@ private fun BrandSplash(animate: Boolean) {
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(68.dp)
+                modifier = Modifier.size(80.dp)
             )
         }
         Spacer(modifier = Modifier.height(22.dp))

@@ -128,20 +128,30 @@ fun EmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                painter = androidx.compose.ui.res.painterResource(icon),
-                contentDescription = null,
-                tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(64.dp)
-            )
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 16.dp))
+            Box(
+                modifier = Modifier
+                    .size(84.dp)
+                    .background(
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+                        shape = androidx.compose.foundation.shape.CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = androidx.compose.ui.res.painterResource(icon),
+                    contentDescription = null,
+                    tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(38.dp)
+                )
+            }
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
             )
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 8.dp))
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = subtitle,
                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
@@ -149,7 +159,7 @@ fun EmptyState(
                 textAlign = TextAlign.Center
             )
             actionText?.let {
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 16.dp))
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
                 androidx.compose.material3.Button(onClick = onActionClick ?: {}) {
                     Text(text = it)
                 }
@@ -193,6 +203,7 @@ fun HabitCard(
             // Habit info
             Column(modifier = Modifier.weight(1f)) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -263,6 +274,7 @@ fun TaskCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
