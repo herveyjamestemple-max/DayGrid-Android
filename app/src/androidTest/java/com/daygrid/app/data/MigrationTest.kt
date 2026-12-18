@@ -88,7 +88,10 @@ class MigrationTest {
         assertEquals(1, cursor.getInt(2))
         cursor.close()
 
-        // Subtasks table exists and FK cascade works.
+        // Subtasks table exists and FK cascade works. Room's runtime open
+        // helper enables foreign-key enforcement; the raw helper database
+        // does not, so mirror the runtime configuration explicitly here.
+        db.execSQL("PRAGMA foreign_keys = ON")
         db.execSQL(
             "INSERT INTO subtasks (taskId, title, isCompleted, sortOrder, createdAt, updatedAt) " +
                 "VALUES (1, 'part', 0, 0, 0, 0)"

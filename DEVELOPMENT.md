@@ -1,6 +1,6 @@
 # DayGrid Android — Development Document
 
-Last updated: 2026-12-18 (cycle 4) · Version 1.0.0: debug+release+bundle green, 36/36 unit tests, instrumented tests 6/6 PASS on emulator (API 34), manual device QA passed (onboarding, habits/tasks, persistence, calendar, statistics, dark, Filipino, reminder delivery), R8 release smoke-tested. Production signing pending guardian keystore (see PLAY-STORE.md). See ROADMAP.md and QA-REPORT.md.
+Last updated: 2026-12-18 (1.1.0 cycle) · Branch `feature/1.1.0`: DB v3 (subtasks, task recurrence, habit weeklyGoal; MIGRATION_2_3 verified), Guide, dashboard, calendar/stats polish. 48/48 unit tests, instrumented 8/8 on emulator, lint clean, release+bundle built (1.1.0 code 2, unsigned). Device QA found+fixed a Compose slot-table crash (labelled returns in inline scopes — never use `return@Line/Column/Scaffold` in composables; use if/else). Production signing still pending guardian keystore (see PLAY-STORE.md). See ROADMAP.md and QA-REPORT.md.
 
 ## Build environment (verified 2026-12-17)
 

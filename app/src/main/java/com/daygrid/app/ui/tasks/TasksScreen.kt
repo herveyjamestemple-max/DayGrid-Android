@@ -130,8 +130,7 @@ fun TasksTabContent(
                 onActionClick = onAddFirst,
                 modifier = Modifier.weight(1f)
             )
-            return@Column
-        }
+        } else {
 
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -196,6 +195,7 @@ fun TasksTabContent(
             }
 
             item(key = "bottom-spacer") { Spacer(modifier = Modifier.height(72.dp)) }
+        }
         }
     }
 }

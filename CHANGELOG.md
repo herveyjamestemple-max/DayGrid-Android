@@ -1,5 +1,80 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (1.1.0) — Experience expansion: subtasks, recurrence, weekly goals, Guide, dashboard
+
+Branch `feature/1.1.0` off the verified 1.0.0 baseline (`7f77d8a`, `master`
+untouched). Version **1.1.0** (code 2).
+
+### Priority 1 — Onboarding & language (fixed)
+- Language selection now appears **only on the last onboarding page**
+  (previously repeated on every page — the reported annoyance).
+- Locale race fixed: placeholder `"en"` first-emission no longer overrides a
+  stored Filipino/Cebuano choice on recreate (verified on emulator).
+- Regression test: SettingsRepository language/onboarding persistence (Robolectric).
+
+### Priority 2 — Entry experience
+- Branded tiles on onboarding pages (grid mark on brand green for page 1,
+  soft tiles after); redesigned BrandSplash (grid-mark tile + DayGrid
+  wordmark + tagline, gentle fade/scale, respects the animations setting).
+  System splash unchanged (API 31+ theme attrs); no added startup delay.
+
+### Priority 3 — Tasks
+- **Subtasks**: checklist editor in task form, persisted per task, progress
+  shown on cards (`x/y subtasks`).
+- **Recurring tasks**: NONE/DAILY/WEEKLY/MONTHLY + interval stepper (due date
+  required). Completing an occurrence generates the next exactly once
+  (transactional, subtasks copied unchecked, reminder rescheduled).
+- **Search + sort** (due date / priority / newest) on the Tasks tab.
+
+### Priority 4 — Habits
+- **Flexible weekly goal** (0–7 distinct days/week) with progress on cards
+  and in detail; **habit detail dialog** (schedule, streaks, 30-day rate,
+  weekly goal bar, last-35-days grid); **archived section** with restore
+  and permanent delete (confirmed).
+
+### Priority 5 — Dashboard
+- Time-aware greeting + full date, overdue-tasks section, last-7-days
+  completion strip. Summary counters no longer wrap in long translations.
+
+### Priority 6 — DayGrid Guide
+- New offline Guide screen: intro, getting-started deep links (create
+  habit/task/reminder flows), expandable topics (habits, tasks, recurrence,
+  reminders, calendar, statistics, backup) each with a button into the real
+  screen. No chat input, no network, no AI service — static localized
+  content (en/fil/ceb). Entry points: Home top bar + Settings.
+
+### Priority 7 — Calendar & statistics
+- Calendar legend (completed/scheduled/task-due) + amber due-task dots.
+- Statistics month summary card (habit completions + tasks completed this
+  month, from real records).
+
+### Priority 8 — Settings
+- DayGrid Guide access, **onboarding replay**, version now from BuildConfig.
+
+### Database (v3)
+- `tasks.recurrenceType/recurrenceInterval`, `habits.weeklyGoal`, new
+  `subtasks` table (FK cascade). `MIGRATION_2_3` verified offline against
+  exported schema 3.json (SQLite replay: rows preserved, defaults, index
+  match, cascade). Backup format v2 (subtasks included; v1 files still import).
+
+### Bugs found by device QA (fixed)
+- **Tasks segment crash** (`ArrayIndexOutOfBoundsException` in Compose slot
+  table from labelled `return@Column`; same pattern in Statistics) —
+  restructured to if/else, retested on emulator (0 FATALs).
+- Monthly recurrence chip wrapped letter-by-letter → FlowRow.
+- Settings radio rows tappable only on the 48dp circle → whole rows clickable.
+- Onboarding Skip unreachable under status bar (fixed in 1.0 cycle, retained).
+
+### Tests
+- Unit: **48/48** (added RecurrenceCalculator 7, SettingsRepository 1,
+  Robolectric subtask/recurrence/backup-v2 4 → suite grew 36 → 48).
+- Instrumented on emulator: **8/8** (DAO 5 + migrations 1→2, 2→3, 1→3).
+- Manual emulator QA: onboarding fix, Guide + deep link, dashboard
+  greeting/week strip, tasks search/sort rendering, task form sections,
+  calendar/statistics rendering incl. restructured empty states.
+- Full recurring-task creation via UI automation was flaky on SwiftShader
+  dumps (harness), recurrence generation itself is Robolectric-verified.
+
 ## 2026-12-18 (cycle 4) — Device verification on emulator, release hardening, 1.0.0
 
 ### Environment

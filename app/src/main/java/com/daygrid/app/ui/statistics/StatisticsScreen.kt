@@ -71,8 +71,7 @@ fun StatisticsScreen(
                 subtitle = stringResource(R.string.empty_habits_subtitle),
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
-            return@Scaffold
-        }
+        } else {
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -258,6 +257,7 @@ fun StatisticsScreen(
             }
 
             item(key = "stats-spacer") { Spacer(modifier = Modifier.height(24.dp)) }
+        }
         }
     }
 }

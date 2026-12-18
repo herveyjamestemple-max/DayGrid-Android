@@ -325,6 +325,7 @@ fun HabitFormDialog(
     )
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun TaskFormDialog(
     existing: Task?,
@@ -444,7 +445,10 @@ fun TaskFormDialog(
                     text = stringResource(R.string.task_recurrence),
                     style = MaterialTheme.typography.labelLarge
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     listOf(
                         Task.RecurrenceType.NONE to R.string.recurrence_none,
                         Task.RecurrenceType.DAILY to R.string.recurrence_daily,

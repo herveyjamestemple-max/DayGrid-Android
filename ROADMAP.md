@@ -86,7 +86,23 @@ Last updated: 2026-12-17
 - [x] Category management (Settings → Manage Categories: add/rename/recolor/
       delete custom; defaults locked)
 - [x] Calendar task/habit editing (tap day item → edit form)
-- [ ] Habit detail screen (history grid) — currently edit-via-form
+- [x] Habit detail dialog with 35-day grid (1.1.0 Cycle D)
 - [ ] AI features (separate project; modular, opt-in, no paid APIs without approval)
 - [ ] iOS preparation (cross-platform evaluation; no code commitment yet)
 - [ ] Play Store preparation (signing, screenshots, listing) — Phase 5 of master plan
+
+## 1.1.0 cycle (branch `feature/1.1.0`, off `9e005ba`) ✅
+- [x] A: language chips only on last onboarding page; locale race fixed;
+      branded splash + onboarding tiles; SettingsRepository persistence test
+- [x] B: DB v3 — subtasks table, task recurrence, habit weeklyGoal;
+      MIGRATION_2_3 offline-verified; backup format v2; RecurrenceCalculator
+- [x] C: task form recurrence + subtask editor; search/sort; recurrence-aware
+      completion in Tasks/Home/Calendar; card progress badges
+- [x] D: habit weekly-goal progress, detail dialog (35-day grid), archived
+      section with restore/delete
+- [x] E: dashboard greeting/date, overdue section, weekly strip
+- [x] F: DayGrid Guide (offline, deep links), Settings Guide + onboarding
+      replay, calendar legend + due dots, statistics month card, v1.1.0 (code 2)
+- [x] Device QA: instrumented 8/8 on emulator; manual pass found+fixed a
+      Compose slot-table crash (labelled returns) in Tasks/Statistics
+- [ ] Physical-device pass (DEVICE-QA-CHECKLIST.md) + guardian signing — see PLAY-STORE.md

@@ -9,7 +9,7 @@ actual implemented app — no feature is claimed before it exists.
 |---|---|
 | App name | DayGrid |
 | Application ID | `com.daygrid.app` |
-| Version | 1.0.0 (code 1) |
+| Version | 1.1.0 (code 2) |
 | Min SDK / Target SDK | 26 / 34 |
 | Pricing model | Free at launch decision is the account holder's; app contains no ads, no IAP, no subscriptions in code |
 | Category (recommended) | Productivity |
@@ -28,7 +28,11 @@ and fully offline, with no account and no sign-up.
 • Plan today: see today's habits and tasks with live progress at a glance.
 • Build habits: daily, weekday, or custom schedules with honest streaks
   (unscheduled rest days never break a streak).
-• Manage tasks: due dates, priorities, categories, overdue/today/upcoming views.
+• Manage tasks: due dates, priorities, categories, subtask checklists,
+  repeating schedules (daily/weekly/monthly), search and sorting,
+  overdue/today/upcoming views.
+• Learn as you go: the built-in DayGrid Guide explains every feature
+  offline and links straight to the right screen.
 • See your month: a calendar colored by real completions, tappable day detail.
 • Understand progress: today / 7-day / 30-day completion rates and per-habit
   streaks — calculated only from your records.
@@ -46,7 +50,9 @@ battery optimizations despite exact alarms — the app says so openly in Setting
 ## Feature summary for listing bullets
 
 - Offline-first habit & task tracker; automatic saving (Room database)
-- Schedule-aware streaks; calendar from real records
+- Subtask checklists and recurring tasks (daily/weekly/monthly)
+- Schedule-aware streaks, flexible weekly goals; calendar from real records
+- Built-in offline DayGrid Guide with getting-started walkthrough
 - Optional habit/task reminders with exact-alarm permission guidance
 - JSON backup & restore (user-controlled files via system picker)
 - English / Filipino / Cebuano; light + dark themes
