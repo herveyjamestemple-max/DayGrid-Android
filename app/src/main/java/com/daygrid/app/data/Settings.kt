@@ -44,6 +44,9 @@ object SettingsKeys {
 
     // Data sync enabled (future)
     val SYNC_ENABLED = booleanPreferencesKey("sync_enabled")
+
+    // AI: share today's context with the configured provider (opt-in, default off)
+    val AI_CONTEXT_ENABLED = booleanPreferencesKey("ai_context_enabled")
 }
 
 object DefaultSettings {
@@ -60,4 +63,5 @@ object DefaultSettings {
     const val HAPTIC_FEEDBACK = true
     const val ANIMATION_ENABLED = true
     const val SYNC_ENABLED = false
+    const val AI_CONTEXT_ENABLED = false
 }

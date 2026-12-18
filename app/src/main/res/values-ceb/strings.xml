@@ -208,4 +208,27 @@
     <string name="guide_open_statistics">Ablihi ang Istatistika</string>
     <string name="guide_open_settings">Ablihi ang Mga Setting</string>
     <string name="offline_message">Offline ka — ang imong mga pagbag-o gitipigan niining device.</string>
+    <string name="assistant_title">Katabang sa DayGrid</string>
+    <string name="assistant_short">Assistant</string>
+    <string name="assistant_empty">Pangayoa ako sa pagtabang sa pagplano sa imong adlaw, pag-organisar sa mga buluhaton, o pagsabot sa imong pag-uswag.</string>
+    <string name="assistant_placeholder">Mensahe sa Katabang sa DayGrid…</string>
+    <string name="assistant_send">Ipadala</string>
+    <string name="assistant_cancel">Kansela</string>
+    <string name="assistant_thinking">Naghunahuna ang DayGrid…</string>
+    <string name="assistant_retry">Sulayi pag-usab</string>
+    <string name="assistant_offline">Offline ka — ang live AI nagkinahanglan og koneksyon. Ang imong mensahe gitipigan dinhi; sulayi pag-usab kung online na ka.</string>
+    <string name="assistant_not_configured">Ang AI wala gitakda niining build. Ang tag-iya sa account makakonekta og provider (tan-awa ang AI-PROVIDERS.md).</string>
+    <string name="assistant_error_generic">Naay nahitabo nga sayop sa pagpadala. Palihug sulayi pag-usab.</string>
+    <string name="assistant_error_http">Ang provider nagbalik og sayop (HTTP %1$d). Palihug sulayi pag-usab.</string>
+    <string name="assistant_clear_history">Tangtanga ang panagsulti</string>
+    <string name="assistant_clear_confirm">Tangtanga ang tibuok panagsulti sa assistant niining device?</string>
+    <string name="ai_settings_title">AI Assistant</string>
+    <string name="ai_context_label">Ipaambit ang konteksto karon</string>
+    <string name="ai_context_desc">Iapil ang mga buluhaton ug batasan karon sa mga AI hangyo aron makatubag base sa imong adlaw. Ipadala lamang sa gitakdang provider, kung magpadala ka og mensahe.</string>
+    <string name="ai_status_configured">Nakakonekta ang provider</string>
+    <string name="ai_status_not_configured">Wala gitakda</string>
+    <string name="ai_prompt_today">Tabangi ko sa pagplano sa akong adlaw</string>
+    <string name="ai_prompt_focus">Unsay angay nakong tutukan karon?</string>
+    <string name="ai_prompt_summary">Sumaryoha ang akong pag-uswag sa batasan</string>
+    <string name="ai_prompt_tasks">Tabangi ko sa pag-organisar sa akong mga buluhaton</string>
 </resources>

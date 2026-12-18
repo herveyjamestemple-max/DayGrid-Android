@@ -208,4 +208,27 @@
     <string name="guide_open_statistics">Buksan ang Istatistika</string>
     <string name="guide_open_settings">Buksan ang Mga Setting</string>
     <string name="offline_message">Offline ka — nase-save ang iyong mga pagbabago sa device na ito.</string>
+    <string name="assistant_title">Assistant ng DayGrid</string>
+    <string name="assistant_short">Assistant</string>
+    <string name="assistant_empty">Hilingin sa akin na tulungan kang planuhin ang iyong araw, ayusin ang mga gawain, o unawain ang iyong progreso.</string>
+    <string name="assistant_placeholder">Mensahe sa Assistant ng DayGrid…</string>
+    <string name="assistant_send">Ipadala</string>
+    <string name="assistant_cancel">Kanselahin</string>
+    <string name="assistant_thinking">Iniisip ng DayGrid…</string>
+    <string name="assistant_retry">Subukang muli</string>
+    <string name="assistant_offline">Offline ka — kailangan ng live AI ng koneksyon. Naka-save ang mensahe mo rito; subukan muli kapag online ka na.</string>
+    <string name="assistant_not_configured">Hindi naka-configure ang AI sa build na ito. Maaaring ikonekta ng may-ari ng account ang isang provider (tingnan ang AI-PROVIDERS.md).</string>
+    <string name="assistant_error_generic">May nangyaring mali sa pagpapadala. Subukan muli.</string>
+    <string name="assistant_error_http">Nagbalik ang provider ng error (HTTP %1$d). Subukan muli.</string>
+    <string name="assistant_clear_history">Burahin ang usapan</string>
+    <string name="assistant_clear_confirm">Burahin ang buong usapan sa assistant mula sa device na ito?</string>
+    <string name="ai_settings_title">AI Assistant</string>
+    <string name="ai_context_label">Ibahagi ang konteksto ngayon</string>
+    <string name="ai_context_desc">Isama ang mga gawain at gawi ngayon sa mga AI request para makasagot batay sa iyong araw. Ipinapadala lamang sa naka-configure na provider, kapag nagpadala ka ng mensahe.</string>
+    <string name="ai_status_configured">Nakakonekta ang provider</string>
+    <string name="ai_status_not_configured">Hindi naka-configure</string>
+    <string name="ai_prompt_today">Tulungan akong planuhin ang aking araw</string>
+    <string name="ai_prompt_focus">Ano ang dapat kong pagtuunan ngayon?</string>
+    <string name="ai_prompt_summary">Buod ng aking habit progress</string>
+    <string name="ai_prompt_tasks">Tulungan akong ayusin ang aking mga gawain</string>
 </resources>

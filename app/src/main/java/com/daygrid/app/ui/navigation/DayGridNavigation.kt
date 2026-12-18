@@ -43,6 +43,7 @@ object Routes {
     const val STATISTICS = "statistics"
     const val SETTINGS = "settings"
     const val GUIDE = "guide"
+    const val ASSISTANT = "assistant"
 
     fun habits(initialTab: String = "habits", create: Boolean = false) =
         "habits?tab=$initialTab&create=$create"
@@ -164,7 +165,8 @@ fun DayGridNavigation(
                     onNavigateToStatistics = { navigateTopLevel(Routes.STATISTICS) },
                     onAddHabit = { navigateTopLevel(Routes.habits("habits", create = true)) },
                     onAddTask = { navigateTopLevel(Routes.habits("tasks", create = true)) },
-                    onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }
+                    onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } },
+                    onOpenAssistant = { navController.navigate(Routes.ASSISTANT) { launchSingleTop = true } }
                 )
             }
             composable(
@@ -203,6 +205,14 @@ fun DayGridNavigation(
                 SettingsScreen(
                     viewModel = settingsVm,
                     onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }
+                )
+            }
+            composable(Routes.ASSISTANT) {
+                val assistantVm: com.daygrid.app.ui.assistant.AssistantViewModel =
+                    viewModel(factory = factory)
+                com.daygrid.app.ui.assistant.AssistantScreen(
+                    viewModel = assistantVm,
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable(Routes.GUIDE) {

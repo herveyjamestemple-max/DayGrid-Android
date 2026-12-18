@@ -248,4 +248,25 @@ class RobolectricPersistenceTest {
         assertEquals(1, db.subtaskDao().getSubtasksForTask(restored.id).first().size)
         db.close()
     }
+
+    @Test
+    fun aiMessages_persistInOrderAndClear() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, DayGridDatabase::class.java)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addCallback(DatabaseCallback())
+            .build()
+        val repo = AiRepository(db.aiMessageDao())
+
+        repo.append(AiRole.USER, "hello")
+        repo.append(AiRole.ASSISTANT, "hi there")
+        val messages = repo.getMessages().first()
+        assertEquals(2, messages.size)
+        assertEquals(AiRole.USER, messages[0].role)
+        assertEquals("hi there", messages[1].content)
+
+        repo.clearHistory()
+        assertEquals(emptyList<AiMessage>(), repo.getMessages().first())
+        db.close()
+    }
 }

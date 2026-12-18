@@ -65,6 +65,7 @@ fun SettingsScreen(
     val weekStart by viewModel.weekStart.collectAsStateWithLifecycle()
     val hapticFeedback by viewModel.hapticFeedback.collectAsStateWithLifecycle()
     val animationEnabled by viewModel.animationEnabled.collectAsStateWithLifecycle()
+    val aiContextEnabled by viewModel.aiContextEnabled.collectAsStateWithLifecycle()
 
     val lastBackup by viewModel.lastBackupTimestamp.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
@@ -72,6 +73,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showWipeConfirm by remember { mutableStateOf(false) }
+    var showAiClearConfirm by remember { mutableStateOf(false) }
     var permissionDeniedMessage by remember { mutableStateOf(false) }
     var showCategories by remember { mutableStateOf(false) }
     var backupMessage by remember { mutableStateOf<String?>(null) }
@@ -408,6 +410,48 @@ fun SettingsScreen(
                 }
             }
 
+            item(key = "ai-settings") {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SectionHeader(title = stringResource(R.string.ai_settings_title))
+                    Text(
+                        text = if (viewModel.aiConfigured) {
+                            stringResource(R.string.ai_status_configured) +
+                                (viewModel.aiProviderHost?.let { " · $it" } ?: "")
+                        } else {
+                            stringResource(R.string.ai_status_not_configured)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (viewModel.aiConfigured) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(stringResource(R.string.ai_context_label))
+                        Switch(
+                            checked = aiContextEnabled,
+                            onCheckedChange = { viewModel.setAiContextEnabled(it) }
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.ai_context_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        onClick = { showAiClearConfirm = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.assistant_clear_history))
+                    }
+                }
+            }
+
             item(key = "guide-replay") {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -458,6 +502,30 @@ fun SettingsScreen(
             onAdd = { name, colorHex -> viewModel.addCategory(name, colorHex) },
             onUpdate = { category -> viewModel.updateCategory(category) },
             onDelete = { category -> viewModel.deleteCategory(category) }
+        )
+    }
+
+    if (showAiClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showAiClearConfirm = false },
+            title = { Text(stringResource(R.string.assistant_clear_history)) },
+            text = { Text(stringResource(R.string.assistant_clear_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.clearAiHistory()
+                        showAiClearConfirm = false
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) { Text(stringResource(R.string.assistant_clear_history)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAiClearConfirm = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
         )
     }
 

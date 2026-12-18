@@ -31,6 +31,7 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
     }
     private val taskRepo by lazy { TaskRepository(db.taskDao(), db.subtaskDao(), db) }
     private val settingsRepo by lazy { SettingsRepository(appContext) }
+    private val aiRepo by lazy { com.daygrid.app.data.AiRepository(db.aiMessageDao()) }
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
@@ -41,7 +42,11 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
             CalendarViewModel(appContext, habitRepo, taskRepo, categoryRepo, settingsRepo) as T
         StatisticsViewModel::class.java -> StatisticsViewModel(habitRepo, taskRepo) as T
         SettingsViewModel::class.java ->
-            SettingsViewModel(appContext, settingsRepo, categoryRepo, db) as T
+            SettingsViewModel(appContext, settingsRepo, categoryRepo, db, aiRepo) as T
+        com.daygrid.app.ui.assistant.AssistantViewModel::class.java ->
+            com.daygrid.app.ui.assistant.AssistantViewModel(
+                appContext, aiRepo, habitRepo, taskRepo, settingsRepo
+            ) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

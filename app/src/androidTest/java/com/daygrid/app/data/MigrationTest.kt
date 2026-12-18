@@ -125,4 +125,61 @@ class MigrationTest {
         cursor.close()
         db.close()
     }
+
+    @Test
+    fun migrate3To4_preservesTasksAndAddsAiTable() {
+        var db: SupportSQLiteDatabase = helper.createDatabase(testDbName, 3)
+        db.execSQL(
+            "INSERT INTO tasks (id, title, description, priority, recurrenceType, recurrenceInterval, " +
+                "reminderEnabled, isCompleted, isArchived, createdAt, updatedAt) " +
+                "VALUES (1, 'Legacy', '', 1, 'WEEKLY', 2, 0, 0, 0, 0, 0)"
+        )
+        db.close()
+
+        db = helper.runMigrationsAndValidate(testDbName, 4, true, MIGRATION_3_4)
+
+        val cursor = db.query("SELECT title, recurrenceType, recurrenceInterval FROM tasks")
+        assertTrue(cursor.moveToFirst())
+        assertEquals("Legacy", cursor.getString(0))
+        assertEquals("WEEKLY", cursor.getString(1))
+        assertEquals(2, cursor.getInt(2))
+        cursor.close()
+
+        db.execSQL("INSERT INTO ai_messages (role, content, createdAt) VALUES ('USER', 'hello', 123)")
+        val msgCursor = db.query("SELECT content FROM ai_messages")
+        assertTrue(msgCursor.moveToFirst())
+        assertEquals("hello", msgCursor.getString(0))
+        msgCursor.close()
+
+        val indexCursor = db.query(
+            "SELECT name FROM sqlite_master WHERE type='index' AND name='index_ai_messages_createdAt'"
+        )
+        assertTrue(indexCursor.moveToFirst())
+        indexCursor.close()
+
+        db.close()
+    }
+
+    @Test
+    fun migrate1To4_fullChainPreservesData() {
+        var db: SupportSQLiteDatabase = helper.createDatabase(testDbName, 1)
+        db.execSQL(
+            "INSERT INTO habits (name, description, iconName, colorHex, scheduleType, " +
+                "customScheduleDays, startDate, reminderEnabled, reminderTime, targetCount, isActive, " +
+                "isArchived, createdAt, updatedAt) VALUES ('Read', '', 'check_circle', '#157347', " +
+                "'DAILY', '', 1000, 0, '09:00', 1, 1, 0, 100, 100)"
+        )
+        db.close()
+
+        db = helper.runMigrationsAndValidate(
+            testDbName, 4, true, MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4
+        )
+
+        val cursor = db.query("SELECT name, weeklyGoal FROM habits")
+        assertTrue(cursor.moveToFirst())
+        assertEquals("Read", cursor.getString(0))
+        assertEquals(0, cursor.getInt(1))
+        cursor.close()
+        db.close()
+    }
 }

@@ -56,7 +56,8 @@ fun HomeScreen(
     onNavigateToStatistics: () -> Unit,
     onAddHabit: () -> Unit,
     onAddTask: () -> Unit,
-    onOpenGuide: () -> Unit = {}
+    onOpenGuide: () -> Unit = {},
+    onOpenAssistant: () -> Unit = {}
 ) {
     val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val todayHabits by viewModel.todayHabits.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -91,6 +92,12 @@ fun HomeScreen(
                 androidx.compose.material3.TextButton(onClick = onOpenGuide) {
                     Text(
                         text = stringResource(R.string.guide_title),
+                        style = androidx.compose.material3.MaterialTheme.typography.labelLarge
+                    )
+                }
+                androidx.compose.material3.TextButton(onClick = onOpenAssistant) {
+                    Text(
+                        text = "✦ " + stringResource(R.string.assistant_short),
                         style = androidx.compose.material3.MaterialTheme.typography.labelLarge
                     )
                 }

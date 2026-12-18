@@ -37,8 +37,20 @@ android {
         applicationId = "com.daygrid.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "2.0.0"
+        // AI provider config (2.0): supplied by the account holder via env at
+        // build time — never committed. Empty key = assistant shows an honest
+        // "not configured" state. See AI-PROVIDERS.md.
+        buildConfigField("String", "AI_API_KEY", "\"${System.getenv("DAYGRID_AI_API_KEY") ?: ""}\"")
+        buildConfigField(
+            "String", "AI_BASE_URL",
+            "\"${System.getenv("DAYGRID_AI_BASE_URL") ?: "https://api.openai.com/v1"}\""
+        )
+        buildConfigField(
+            "String", "AI_MODEL",
+            "\"${System.getenv("DAYGRID_AI_MODEL") ?: "gpt-4o-mini"}\""
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
