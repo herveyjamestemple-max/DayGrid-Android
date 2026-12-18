@@ -42,6 +42,26 @@ mainstream PaaS providers checked. True 24/7 needs either a paid always-on
 instance (~$4–7/mo) or an always-free VM (Oracle) with card verification.
 Sleeping free tiers do **not** satisfy the 24/7 requirement.
 
+### Recommendation
+
+1. **Oracle Cloud Always Free VM** if the account holder is eligible (genuine
+   24/7 at $0; card verification; more setup: systemd + Caddy provided here).
+2. **Render Starter (~$7/mo)** as the simplest managed always-on option if a
+   paid service is approved (no server maintenance, managed HTTPS).
+3. **Fly.io** for a few dollars/month when multi-region matters.
+
+Avoid Render/Koyeb free plans as the final production backend: they sleep.
+Do not use keep-alive pings to defeat sleep policies.
+
+### Endpoint and domain
+
+Use the hostname the platform issues (e.g. `https://daygrid-ai.onrender.com`
+or `https://daygrid-ai.fly.dev`) as the production `DAYGRID_AI_PROXY_URL`.
+That provides valid HTTPS without buying anything. A dedicated API subdomain
+(e.g. `ai.<your-domain>`) is optional and only possible with a domain you own;
+keeping it separate from the promotional website domain is recommended.
+No domain has been purchased.
+
 ## Files provided
 
 | File | Purpose |

@@ -193,6 +193,8 @@ fun main() {
     }
 
     server.start()
+    // Graceful shutdown: stop accepting requests and let in-flight ones finish.
+    Runtime.getRuntime().addShutdownHook(Thread { runCatching { server.stop(2) } })
     println("Backend proxy listening on http://0.0.0.0:$port")
 }
 

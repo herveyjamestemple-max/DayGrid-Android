@@ -72,8 +72,10 @@ $env:DAYGRID_AI_BASE_URL = "https://api.9router.com/v1"
 .\gradlew.bat :backend:run                     # listens on :8787
 ```
 
-The emulator reaches it at `http://10.0.2.2:8787` (already the app default).
-Full details, security controls and production requirements: AI-PROVIDERS.md.
+The emulator reaches it at `http://10.0.2.2:8787` (debug default). Release
+builds have **no localhost fallback**: pass the production HTTPS endpoint with
+`DAYGRID_AI_PROXY_URL` when building, or the assistant honestly reports
+"not configured". Full details: AI-PROVIDERS.md and backend/DEPLOYMENT.md.
 
 ## Tests
 
@@ -92,5 +94,5 @@ QA-REPORT.md for the current counts and what was verified on device.
 - [DEVELOPMENT.md](./DEVELOPMENT.md) — inspection inventory, architecture, decisions
 - [ROADMAP.md](./ROADMAP.md) — phased plan and status
 - [QA-REPORT.md](./QA-REPORT.md) — what was verified, how, and known limitations
-- [AI-PROVIDERS.md](./AI-PROVIDERS.md) — assistant architecture, backend setup, security
+- [AI-PROVIDERS.md](./AI-PROVIDERS.md) / [backend/DEPLOYMENT.md](./backend/DEPLOYMENT.md) — assistant architecture, backend setup, cloud deployment
 - [CHANGELOG.md](./CHANGELOG.md)

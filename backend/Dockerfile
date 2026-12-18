@@ -29,6 +29,8 @@ WORKDIR /app
 COPY --from=build /src/backend/build/install/backend /app
 
 ENV DAYGRID_PORT=8787
+# Resource-conscious JVM settings for a small always-on container.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -XX:+UseSerialGC"
 EXPOSE 8787
 USER daygrid
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
