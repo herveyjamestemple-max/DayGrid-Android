@@ -51,7 +51,7 @@ fun main() {
     val modelOverride = System.getenv("DAYGRID_AI_MODEL")?.takeIf { it.isNotBlank() }
     val allowedModels = System.getenv("DAYGRID_AI_ALLOWED_MODELS")
         .orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-    val backendToken = System.getenv("DAYGRID_BACKEND_TOKEN").orEmpty()
+    val backendToken = normalizedBackendToken(System.getenv("DAYGRID_BACKEND_TOKEN"))
     val rateLimit = System.getenv("DAYGRID_RATE_LIMIT")?.toIntOrNull() ?: 30
     val maxBodyBytes = System.getenv("DAYGRID_MAX_BODY_BYTES")?.toIntOrNull() ?: 262_144
 
@@ -197,6 +197,13 @@ fun main() {
     Runtime.getRuntime().addShutdownHook(Thread { runCatching { server.stop(2) } })
     println("Backend proxy listening on http://0.0.0.0:$port")
 }
+
+/**
+ * Normalizes the shared-secret token from the environment: surrounding
+ * whitespace (common when pasting into a dashboard) is not part of the token.
+ * An all-whitespace value becomes empty, which disables auth as before.
+ */
+internal fun normalizedBackendToken(raw: String?): String = raw?.trim().orEmpty()
 
 /** Validates a chat-completions body; returns an error message or null when OK. */
 internal fun validateChatRequest(body: String, allowedModels: Set<String>): String? {

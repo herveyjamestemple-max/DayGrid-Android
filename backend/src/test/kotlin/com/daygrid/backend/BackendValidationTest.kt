@@ -82,4 +82,15 @@ class BackendValidationTest {
         assertEquals(validBody, applyModelOverride(validBody, null))
         assertEquals(validBody, applyModelOverride(validBody, " "))
     }
+
+    @Test
+    fun backendToken_isTrimmedOfSurroundingWhitespace() {
+        assertEquals("abc123", normalizedBackendToken("  abc123\n"))
+        assertEquals("abc123", normalizedBackendToken("\tabc123 "))
+        // Interior characters are preserved exactly.
+        assertEquals("a-b_c.1", normalizedBackendToken(" a-b_c.1 "))
+        // Missing or all-whitespace values mean "no auth", as before.
+        assertEquals("", normalizedBackendToken(null))
+        assertEquals("", normalizedBackendToken("   \n"))
+    }
 }
