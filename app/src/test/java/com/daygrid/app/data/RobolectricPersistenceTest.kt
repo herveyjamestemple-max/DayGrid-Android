@@ -285,11 +285,13 @@ class RobolectricPersistenceTest {
         val stored = repo.getMessages().first()
         assertEquals(20, stored.size)
 
-        // The API request is capped to the newest 8 (+ system prompt)...
+        // The API request is capped to the newest 8 (+ system prompt) and
+        // normalized to end with a user turn...
         val request = com.daygrid.app.ui.assistant.buildRequestMessages(stored, null)
-        assertEquals(9, request.size)
+        assertTrue(request.size <= 9)
         assertEquals(AiRole.SYSTEM, request.first().role)
-        assertEquals(stored.takeLast(8).map { it.content }, request.drop(1).map { it.content })
+        assertEquals(AiRole.USER, request.last().role)
+        assertTrue(stored.takeLast(8).map { it.content }.containsAll(request.drop(1).map { it.content }))
 
         // ...while nothing was deleted from local storage.
         assertEquals(20, repo.getMessages().first().size)

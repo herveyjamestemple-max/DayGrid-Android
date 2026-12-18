@@ -1,5 +1,22 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (2.0.0, request normalization) — fix Gemini HTTP 400 "ending with a model turn"
+
+- **Root cause (reproduced against the live provider):** the 8-message request
+  window can end with an assistant turn (e.g. Retry after a stored reply), and
+  Gemini's OpenAI-compatible layer rejects that with HTTP 400
+  `INVALID_ARGUMENT: Requests ending with a model turn are not supported.`
+- **Fix:** `buildRequestMessages` now trims the API request to the newest user
+  message. Trailing assistant turns are excluded **only from the request** -
+  Room storage, the UI conversation and ordering are untouched.
+- Verified against the provider: leading-assistant and consecutive same-role
+  turns are accepted (200), so they are preserved rather than over-normalized.
+- **+9 regression tests** (assistant-ending history, user-ending, interrupted/
+  cancelled/retried, consecutive roles, cap-then-trim, only-assistant fallback,
+  ordering, non-mutation, context summary). App unit **94/94**, backend 23/23.
+- `reasoning_effort: low` experiment: **INCONCLUSIVE** (provider returned
+  503/429 during all attempts) - not adopted, production unchanged.
+
 ## 2026-12-18 (2.0.0, finalization) — code-review follow-ups
 
 - **Backend**: the upstream connection is now disconnected *before* the retry

@@ -213,13 +213,24 @@ class AssistantViewModel(
 
 /**
  * Builds the API request: system prompt first (unchanged), then the newest
- * [maxHistory] non-system messages in their original order. The newest user
- * message is always last, hence always included. Pure and unit-tested.
+ * [maxHistory] non-system messages in their original order.
+ *
+ * Gemini's OpenAI-compatible layer rejects requests that END with a model
+ * turn ("Requests ending with a model turn are not supported", HTTP 400 -
+ * verified against the live provider), so the request is trimmed to the
+ * newest user message. Trailing assistant turns are never deleted from
+ * Room or the UI; they are simply not part of the continuation request.
+ * Leading assistant turns and consecutive same-role turns are accepted by
+ * the provider and are preserved. Pure and unit-tested.
  */
 internal fun buildRequestMessages(
     history: List<AiMessage>,
     contextSummary: String?,
     maxHistory: Int = AssistantViewModel.MAX_HISTORY_MESSAGES
-): List<AiMessage> =
-    listOf(systemMessage(contextSummary)) +
-        history.filter { it.role != AiRole.SYSTEM }.takeLast(maxHistory)
+): List<AiMessage> {
+    val window = history.filter { it.role != AiRole.SYSTEM }.takeLast(maxHistory)
+    val lastUserIndex = window.indexOfLast { it.role == AiRole.USER }
+    // No user turn at all: send the window unchanged (no valid trim exists).
+    val normalized = if (lastUserIndex >= 0) window.subList(0, lastUserIndex + 1) else window
+    return listOf(systemMessage(contextSummary)) + normalized
+}
