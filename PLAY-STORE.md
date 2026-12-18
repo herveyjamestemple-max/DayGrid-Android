@@ -95,10 +95,9 @@ Captured 2026-12-17/18 on the API 34 emulator at 1080×2400, stored in
 Optional refresh before submission: recapture #1 with data present and add a
 Filipino/Cebuano shot if localizing the listing.
 
-Feature graphic (1024×500) and icon (512×512 PNG export of the adaptive
-foreground on brand green) to be produced at submission time from the
-in-repo vector assets (`res/drawable/ic_launcher_foreground.xml` on
-`#157347` background).
+Feature graphic and store icon generated from the in-repo vector geometry
+(`res/drawable/ic_launcher_foreground.xml` on `#157347`):
+`store-assets/feature-graphic-1024x500.png`, `store-assets/icon-512.png`.
 
 ## Signing runbook (authorized adult / account holder only)
 
@@ -130,6 +129,9 @@ stored anywhere in this repository. Run these steps locally:
    no longer `-unsigned`.
 4. Verify: `apksigner verify --print-certs app-release.apk` (from build-tools)
    and install the signed APK on a device for a smoke test before upload.
+   Note for this dev machine: standalone `apksigner.bat`/`java -jar` fail on
+   the trimmed Android Studio JBR (missing lib/jvm.cfg) — sign and verify
+   through Gradle + an install test instead (pipeline verified 2026-12-18).
 
 ## Google Play account responsibilities (account holder)
 
@@ -149,7 +151,44 @@ These require the authorized adult account holder — development cannot do them
 - [ ] Signed AAB built and verified (needs guardian upload key — see runbook;
       debug-signed smoke build verified the signing pipeline end-to-end)
 - [ ] Privacy policy URL published
-- [x] Screenshots captured from the real app (`store-assets/screenshots/`);
-      feature graphic (1024×500) still to produce at submission time
+- [x] Screenshots, feature graphic, and 512px icon prepared (`store-assets/`)
 - [ ] Data safety form matches §Privacy above
 - [ ] versionCode bumped appropriately for each subsequent upload
+
+## Release checklist (status key)
+
+Legend — ✅ Verified · 📋 Prepared, not executed · 📱 Needs physical device ·
+👨‍👩‍👧 Needs guardian authorization · ▶️ Needs Play Console account action
+
+### ✅ Verified (evidence in QA-REPORT.md)
+- Debug/release builds, R8 minification, bundle generation
+- 36/36 JVM unit tests (incl. Robolectric real-SQLite persistence/backup)
+- Instrumented tests 6/6 on emulator (API 34), incl. DB migration v1→v2
+- Manual emulator QA: onboarding, habit/task flows, force-stop persistence,
+  calendar, statistics, dark theme, Filipino locale, reminder delivery
+- Release APK (debug-signed test build) install + cold-launch smoke test
+- Permissions audit on merged release manifest (aapt2): 4 permissions, no INTERNET
+- Env-var signing path (`DAYGRID_*`) produces signed artifacts via Gradle
+- Artifact identity: com.daygrid.app, versionCode 1, versionName 1.0.0, minSdk 26, targetSdk 34
+
+### 📋 Prepared, not executed
+- Signing runbook above (keytool commands ready for the account holder)
+- Physical-device QA sheet: `DEVICE-QA-CHECKLIST.md`
+- Store listing copy, data-safety draft, content-rating notes (this file)
+
+### 📱 Requires physical device
+- SAF backup export/import through the system picker on hardware
+- Reminder delivery after reboot + under battery saver/OEM optimizers
+- Cebuano visual pass; permission-dialog UX; rotation/process-death UI state
+- Upgrade-in-place over an older install
+
+### 👨‍👩‍👧 Requires guardian authorization
+- Generating the production upload keystore (interactive passwords)
+- Creating/storing `keystore.properties` or DAYGRID_* env credentials
+- Any decision to publish, pricing, or account changes
+
+### ▶️ Requires Google Play account (account holder)
+- Developer registration + identity verification + registration fee
+- Developer Distribution Agreement acceptance
+- Uploading signed AAB, completing listing/content-rating/data-safety forms,
+  privacy policy URL, closed-testing track where required, publishing
