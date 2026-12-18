@@ -55,11 +55,6 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-        adaptiveIcons {
-            foreground = "@mipmap/ic_launcher_foreground"
-            background = "@mipmap/ic_launcher_background"
-            monochrome = "@mipmap/ic_launcher_foreground_mono"
-        }
     }
 
     signingConfigs {
