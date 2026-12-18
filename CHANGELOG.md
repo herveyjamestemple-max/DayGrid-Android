@@ -1,5 +1,57 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (cycle 4) — Device verification on emulator, release hardening, 1.0.0
+
+### Environment
+- Installed Android emulator + API 34 google_apis x86_64 image (105 GB disk,
+  16 GB RAM, hypervisor present); hand-written AVD `daygrid_api34`
+  (avdmanager unusable on trimmed Studio JBR — config files created directly)
+
+### Verified on device (emulator-5554, Android 14)
+- **Instrumented tests: 6/6 PASS** (`connectedDebugAndroidTest`) — DAO
+  persistence ×5 (incl. cascade delete, duplicate-replace) + MigrationTest
+  v1→v2 row preservation. Fixed schema asset path (assets root) after first run.
+- **Manual QA pass** (adb-driven, screenshots in store-assets/): cold launch,
+  onboarding Skip + persistence, habit create/complete, **force-stop →
+  relaunch persistence (checked state intact)**, task create, calendar with
+  real completion on 2026-12-17, statistics (100% today/week/month from real
+  records, correct 7-day chart), dark theme, Filipino locale end-to-end.
+- **Reminder delivery**: habit reminder set +2 min → exact alarm visible in
+  `dumpsys alarm` (RTC_WAKEUP → ReminderReceiver) → notification delivered
+  on time ("Time for: ReminderTest" in shade + dumpsys notification).
+- **Release smoke test**: R8 release APK signed with debug key via Gradle
+  conditional signing, installed on emulator — cold launch, onboarding, Home,
+  zero crashes. Temp signing file deleted; unsigned artifacts regenerated.
+
+### Bugs found & fixed by device QA
+- **Onboarding Skip unreachable**: content drew under the status bar
+  (edge-to-edge without insets) — taps eaten by SystemUI, button invisible.
+  Fixed with `statusBarsPadding()`/`navigationBarsPadding()`.
+- **Locale race**: `collectAsStateWithLifecycle(initialValue="en")` fired a
+  spurious `setApplicationLocales(en)` on recreate, undoing Filipino/Cebuano
+  choices (selection persisted, UI stayed English). Fixed with nullable
+  collect + null-guarded effect.
+- **Settings radio rows**: only the 48dp circle was tappable — whole rows now
+  clickable (theme, language, week-start, habit schedule).
+- Filipino summary count wrapped mid-number — `softWrap=false` on counters.
+- Backup/data-extraction rules pointed at non-existent SharedPref paths —
+  corrected to real DataStore file + DB WAL sidecars (cycle 3).
+
+### Release preparation
+- Version `1.0.0-rc1` → **`1.0.0`** (code 1); adaptive launcher icons
+  (foreground grid mark w/ amber center + monochrome themed layer), legacy
+  round drawable removed.
+- **Conditional signing config**: release signing activates only when
+  `keystore.properties` (gitignored) or DAYGRID_* env vars exist; no
+  credentials in repo. Guardian runbook in PLAY-STORE.md. Unsigned
+  production-pending artifacts: APK 2.6 MB, AAB 5.2 MB.
+- PLAY-STORE.md: accurate listing copy, data-safety draft (verified: no
+  INTERNET permission in merged manifest via aapt2), privacy explanation,
+  guardian/account responsibilities, screenshot plan.
+- Genuine store screenshots captured on emulator → `store-assets/screenshots/`.
+- Note: standalone `java -jar apksigner.jar` fails on this machine's trimmed
+  Studio JBR (missing lib/jvm.cfg) — sign via Gradle instead (verified).
+
 ## 2026-12-17 (cycle 3) — Final QA, lint cleanup, Robolectric verification, release candidate
 
 ### Audit fixes

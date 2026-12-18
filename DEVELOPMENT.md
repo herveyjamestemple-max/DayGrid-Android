@@ -1,6 +1,6 @@
 # DayGrid Android — Development Document
 
-Last updated: 2026-12-17 (cycle 3) · Release candidate built (1.0.0-rc1, unsigned): debug+release+bundle green, 36/36 unit tests (incl. Robolectric real-SQLite persistence/backup tests), lint errors 0. Device runtime pass still pending (no device/emulator available). See ROADMAP.md and QA-REPORT.md.
+Last updated: 2026-12-18 (cycle 4) · Version 1.0.0: debug+release+bundle green, 36/36 unit tests, instrumented tests 6/6 PASS on emulator (API 34), manual device QA passed (onboarding, habits/tasks, persistence, calendar, statistics, dark, Filipino, reminder delivery), R8 release smoke-tested. Production signing pending guardian keystore (see PLAY-STORE.md). See ROADMAP.md and QA-REPORT.md.
 
 ## Build environment (verified 2026-12-17)
 

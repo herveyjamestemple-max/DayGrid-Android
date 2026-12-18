@@ -27,6 +27,9 @@ Last updated: 2026-12-17
 | Robolectric persistence (cycle 3) | `testDebugUnitTest` RobolectricPersistenceTest | ✅ 4/4 — file DB close/reopen, backup round trip, failed-import atomicity, orphan-FK cleanup (real SQLite on JVM) |
 | Backup wire format (cycle 3) | BackupDataTest | ✅ 5/5 — round trip, unknown-field tolerance, empty object, malformed rejection |
 | **Full suite (cycle 3)** | `assembleDebug assembleRelease bundleRelease testDebugUnitTest lintDebug` | ✅ BUILD SUCCESSFUL — **36/36 unit tests**, release APK 2.6 MB (unsigned), AAB 5.2 MB (unsigned) |
+| **Instrumented tests on emulator (cycle 4)** | `connectedDebugAndroidTest` on daygrid_api34 (Android 14, emulator-5554) | ✅ **6/6 PASS** (DAO persistence ×5 + MigrationTest v1→v2) — first run failed only on schema asset path, fixed and re-ran green |
+| **Manual device QA (cycle 4)** | adb-driven emulator pass with screenshots | ✅ onboarding + Skip, habit create/complete, force-stop persistence, task create, calendar (real completion on day 17), statistics (real rates/chart), dark theme, Filipino locale switch (fixed race bug), exact-alarm reminder **delivered** ("Time for: ReminderTest" in shade + dumpsys) |
+| **Release APK smoke test (cycle 4)** | R8 release signed with debug key (test-only) via Gradle signing config, installed on emulator | ✅ cold launch → onboarding → Home, zero FATAL in logcat; temp `keystore.properties` deleted, unsigned artifacts regenerated |
 
 Unit-test coverage includes: start-of-day normalization, month-boundary day
 addition, Monday/Sunday week starts, day differences, same-day checks,
@@ -64,16 +67,21 @@ reset, weekday habits across weekends, best-streak gaps.
    the app falls back to inexact alarms (surfaced in Settings). End-to-end
    delivery (incl. after reboot) is code-verified + unit-tested trigger
    math, but has NOT been observed on a device this session.
-2. **No device/emulator runtime test yet**: navigation back-stack behavior,
-   DataStore-on-first-launch flow, permission dialogs, rotation, relaunch
-   persistence, SAF backup/restore pickers, exact-alarm delivery, and
-   instrumented tests (written + compile-verified in app/src/androidTest)
-   have not been executed on Android. Mitigations completed in cycle 3:
-   Robolectric tests execute the real Room/SQLite stack on the JVM
-   (persistence across close/reopen, backup round trip + failure atomicity)
-   and the migration was replay-verified offline in SQLite. Remaining
-   device-only unknowns: Compose UI rendering/interaction, permission
-   system dialogs, alarm delivery timing, OEM battery behavior.
+2. **Device coverage (cycle 4, emulator API 34)**: instrumented tests 6/6
+   pass on-device; manual QA verified onboarding, habit/task flows, force-stop
+   persistence, calendar/statistics from real data, dark theme, Filipino
+   locale, and exact-reminder delivery (alarm registered in dumpsys,
+   notification visible in shade). Still NOT device-verified: SAF
+   backup/restore picker flow on device (logic covered by Robolectric),
+   reboot recovery of alarms, rotation/process-death UI state, permission
+   *dialog* UX (granted via pm in tests), Cebuano visual pass, other API
+   levels/OEM skins. Emulator: hand-written AVD `daygrid_api34`
+   (pixel_6 profile, 2 GB, google_apis x86_64); boot with
+   `ANDROID_AVD_HOME=$USERPROFILE\.android\avd emulator -avd daygrid_api34
+   -no-window -no-audio -gpu swiftshader_indirect -cores 2`.
+   Note: standalone `java -jar apksigner.jar` fails on this machine's
+   trimmed Android Studio JBR (missing lib/jvm.cfg) — sign via Gradle's
+   signing config instead (verified working).
 3. **Database migrations**: destructive fallback REMOVED in cycle 2 (v2 +
    MIGRATION_1_2, schemas exported). Future schema changes MUST ship with a
    migration + MigrationTest case — the app now fails loudly instead of
@@ -87,11 +95,14 @@ reset, weekday habits across weekends, best-streak gaps.
 8. ~~Unused dependency candidate: Coil~~ — **removed in cycle 3** (zero
    usages; release APK now 2.6 MB with R8). kotlinx-serialization is
    genuinely used (backup format + customDays JSON) with its compiler plugin.
-9. **Release artifacts are unsigned**: no signing keystore exists in the
-   project (by design — credentials must never be committed). Play upload
-   requires generating an upload key and signing the AAB; minified release
-   runtime (R8 + serialization/Room keep rules) is build-verified but not
-   yet device-verified — smoke-test the release APK on a device before upload.
+9. **Release artifacts are unsigned** (production): no upload keystore
+   exists yet (by design — credentials must never be committed; see
+   PLAY-STORE.md runbook for the account holder). Cycle 4 smoke-tested the
+   R8 release build on the emulator signed with the *debug* key via
+   Gradle's conditional signing config (cold launch, onboarding, Home,
+   zero crashes) — production signing adds only the signature, but the
+   signed Play AAB should still get one device install + launch check
+   after the real key is configured.
 
 ## Next QA actions (need device or emulator)
 

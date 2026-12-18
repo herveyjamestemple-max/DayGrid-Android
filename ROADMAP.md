@@ -63,16 +63,26 @@ Last updated: 2026-12-17
       backup-rule DataStore paths corrected, unused colors/strings pruned)
 - [x] Dependencies audited: **Coil removed** (unused), WorkManager removed (cycle 2);
       release APK 2.6 MB (R8 minify+shrink on)
-- [ ] Run instrumented tests on device/emulator (blocked: none available)
-- [ ] Device runtime pass: navigation, persistence across relaunch, rotation,
-      notification permission flow, exact-alarm delivery after reboot
-- [ ] Release signing (upload keystore) before Play upload — unsigned RC artifacts
-      currently in app/build/outputs (apk 2.6 MB, aab 5.2 MB)
+- [x] Instrumented tests executed on emulator (API 34): **6/6 PASS**
+      (DAO persistence ×5 + MigrationTest v1→v2 on-device)
+- [x] Manual emulator QA pass: onboarding, habit create/complete, force-stop
+      persistence, task create, calendar, statistics, dark theme, Filipino
+      locale, exact-reminder delivery (dumpsys + shade verified)
+- [x] Release APK (R8) smoke-tested on emulator via debug-key signing:
+      cold launch → onboarding → Home, zero crashes
+- [ ] Remaining device checks: SAF backup/restore picker flow, reboot alarm
+      recovery, rotation/process-death, permission-dialog UX, Cebuano visual,
+      non-emulator OEM device + other API levels
+- [ ] Release signing (upload keystore) before Play upload — unsigned artifacts
+      in app/build/outputs (apk 2.6 MB, aab 5.2 MB); guardian runbook in PLAY-STORE.md
 
 ## Stage 7 — Future expansion
 - [x] Backup/restore: versioned JSON export/import via SAF (validated before
       wipe, transactional restore, orphan-FK cleanup, reminder reschedule;
       last-backup timestamp shown). See data/BackupRepository.kt
+- [x] Store assets: genuine emulator screenshots captured to
+      `store-assets/screenshots/` (home, habits, tasks, calendar, statistics,
+      settings-dark); listing copy + data-safety draft in PLAY-STORE.md
 - [x] Category management (Settings → Manage Categories: add/rename/recolor/
       delete custom; defaults locked)
 - [x] Calendar task/habit editing (tap day item → edit form)

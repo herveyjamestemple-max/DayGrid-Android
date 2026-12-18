@@ -80,17 +80,20 @@ no analytics/ads/crash SDKs, no network calls in code):
   privacy summary text in Settings is accurate source material; publish it
   (e.g. on the DayGrid website repo) and link it before submission.
 
-## Screenshots — capture plan (PENDING genuine captures)
+## Screenshots — captured on emulator (genuine, unedited)
 
-Do not fabricate. When a device/emulator is available, capture at 1080×2400
-(or device native) in this order, light theme, English:
+Captured 2026-12-17/18 on the API 34 emulator at 1080×2400, stored in
+`store-assets/screenshots/`:
 
-1. Home dashboard with at least one completed habit and one task checked
-2. Habits list showing streak + a checked today row
-3. Tasks grouped view (Today section)
-4. Calendar month with colored completion days + day detail visible
-5. Statistics (rates + 7-day chart + per-habit rows)
-6. Settings (theme/language/reminders sections) — dark theme variant optional
+1. `01-home.png` — Home dashboard (empty state)
+2. `02-habits.png` — Habits list
+3. `03-tasks.png` — Tasks list
+4. `04-calendar.png` — Calendar with completed day detail
+5. `05-statistics.png` — Statistics (rates + chart)
+6. `06-settings-dark.png` — Settings in dark theme
+
+Optional refresh before submission: recapture #1 with data present and add a
+Filipino/Cebuano shot if localizing the listing.
 
 Feature graphic (1024×500) and icon (512×512 PNG export of the adaptive
 foreground on brand green) to be produced at submission time from the
@@ -142,9 +145,11 @@ These require the authorized adult account holder — development cannot do them
 
 ## Known pre-submission checklist
 
-- [ ] Device/emulator QA pass (see QA-REPORT.md device steps)
-- [ ] Signed AAB built and `apksigner`-verified
+- [x] Device/emulator QA pass (see QA-REPORT.md; emulator API 34, 2026-12-17/18)
+- [ ] Signed AAB built and verified (needs guardian upload key — see runbook;
+      debug-signed smoke build verified the signing pipeline end-to-end)
 - [ ] Privacy policy URL published
-- [ ] Screenshots + feature graphic captured from the real app
+- [x] Screenshots captured from the real app (`store-assets/screenshots/`);
+      feature graphic (1024×500) still to produce at submission time
 - [ ] Data safety form matches §Privacy above
 - [ ] versionCode bumped appropriately for each subsequent upload
