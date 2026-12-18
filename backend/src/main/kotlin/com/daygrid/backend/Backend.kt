@@ -1,0 +1,250 @@
+package com.daygrid.backend
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.net.InetSocketAddress
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+
+/**
+ * Secure DayGrid Backend Proxy (2.0.0).
+ *
+ * Holds the 9Router / OpenAI-compatible API key server-side. The Android app
+ * never receives it: it only knows this proxy's URL.
+ *
+ * Environment variables (all server-side, never committed):
+ *   DAYGRID_AI_API_KEY       required upstream key
+ *   DAYGRID_AI_BASE_URL      upstream base, e.g. https://api.9router.com/v1
+ *   DAYGRID_AI_MODEL         optional default model (informational)
+ *   DAYGRID_AI_ALLOWED_MODELS optional CSV allowlist of model ids
+ *   DAYGRID_BACKEND_TOKEN    optional shared secret; when set, clients must
+ *                            send X-DayGrid-Token (use for non-local deploys)
+ *   DAYGRID_RATE_LIMIT       requests per minute per client (default 30)
+ *   DAYGRID_MAX_BODY_BYTES   request body cap (default 262144 = 256 KiB)
+ *   DAYGRID_PORT            listen port (default 8787)
+ *
+ * Security notes: this is a development proxy over plain HTTP for localhost /
+ * emulator use only. Production requires HTTPS termination, backend
+ * authentication/abuse protection and managed secrets. See AI-PROVIDERS.md.
+ */
+private const val MAX_MESSAGES = 50
+private const val MAX_UPSTREAM_ERROR_CHARS = 300
+
+private val json = Json { ignoreUnknownKeys = true }
+
+fun main() {
+    val port = System.getenv("DAYGRID_PORT")?.toIntOrNull() ?: 8787
+    val apiKey = System.getenv("DAYGRID_AI_API_KEY").orEmpty()
+    val baseUrl = System.getenv("DAYGRID_AI_BASE_URL") ?: "https://api.openai.com/v1"
+    val model = System.getenv("DAYGRID_AI_MODEL") ?: "gpt-4o-mini"
+    val allowedModels = System.getenv("DAYGRID_AI_ALLOWED_MODELS")
+        .orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    val backendToken = System.getenv("DAYGRID_BACKEND_TOKEN").orEmpty()
+    val rateLimit = System.getenv("DAYGRID_RATE_LIMIT")?.toIntOrNull() ?: 30
+    val maxBodyBytes = System.getenv("DAYGRID_MAX_BODY_BYTES")?.toIntOrNull() ?: 262_144
+
+    val server = HttpServer.create(InetSocketAddress("0.0.0.0", port), 0)
+    server.executor = Executors.newFixedThreadPool(8)
+
+    println("=== DayGrid Secure Backend Proxy ===")
+    println("Port: $port")
+    println("Upstream Base URL: $baseUrl")
+    println("Default Model: $model")
+    if (allowedModels.isNotEmpty()) println("Model allowlist: $allowedModels")
+    println("API Key Present: ${apiKey.isNotBlank()}")
+    println("Shared-secret auth: ${if (backendToken.isNotBlank()) "ENABLED" else "disabled (local dev)"}")
+    println("Rate limit: $rateLimit req/min per client")
+
+    val rateLimiter = RateLimiter(rateLimit)
+
+    server.createContext("/health") { exchange ->
+        if (exchange.requestMethod != "GET") {
+            exchange.respondJson(405, """{"error":{"message":"Method not allowed"}}""")
+            return@createContext
+        }
+        exchange.respondJson(
+            200,
+            """{"status":"ok","configured":${apiKey.isNotBlank()}}"""
+        )
+    }
+
+    server.createContext("/v1/chat/completions") { exchange ->
+        val started = System.currentTimeMillis()
+        var status = 500
+        try {
+            if (exchange.requestMethod != "POST") {
+                status = 405
+                exchange.respondJson(status, """{"error":{"message":"Method not allowed"}}""")
+                return@createContext
+            }
+
+            // Optional shared-secret auth (recommended for any non-local deploy).
+            if (backendToken.isNotBlank()) {
+                val presented = exchange.requestHeaders.getFirst("X-DayGrid-Token").orEmpty()
+                if (presented != backendToken) {
+                    status = 401
+                    exchange.respondJson(status, """{"error":{"message":"Unauthorized"}}""")
+                    return@createContext
+                }
+            }
+
+            val client = exchange.remoteAddress.address?.hostAddress ?: "unknown"
+            if (!rateLimiter.allow(client)) {
+                status = 429
+                exchange.responseHeaders.set("Retry-After", "60")
+                exchange.respondJson(status, """{"error":{"message":"Rate limit exceeded"}}""")
+                return@createContext
+            }
+
+            if (apiKey.isBlank()) {
+                status = 503
+                exchange.respondJson(
+                    status,
+                    """{"error":{"message":"Backend is not configured (missing DAYGRID_AI_API_KEY)"}}"""
+                )
+                return@createContext
+            }
+
+            // Request size limit (declared length, then actual bytes).
+            val declared = exchange.requestHeaders.getFirst("Content-Length")?.toLongOrNull()
+            if (declared != null && declared > maxBodyBytes) {
+                status = 413
+                exchange.respondJson(status, """{"error":{"message":"Request too large"}}""")
+                return@createContext
+            }
+            val rawBody = exchange.requestBody.readNBytes(maxBodyBytes + 1)
+            if (rawBody.size > maxBodyBytes) {
+                status = 413
+                exchange.respondJson(status, """{"error":{"message":"Request too large"}}""")
+                return@createContext
+            }
+
+            // Input validation: well-formed JSON with a sane messages array.
+            val validationError = validateChatRequest(String(rawBody, StandardCharsets.UTF_8), allowedModels)
+            if (validationError != null) {
+                status = 400
+                exchange.respondJson(status, """{"error":{"message":"$validationError"}}""")
+                return@createContext
+            }
+
+            // Forward upstream. Client headers (incl. any Authorization) are never relayed.
+            val upstream = (URL(baseUrl.trimEnd('/') + "/chat/completions")
+                .openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15_000
+                readTimeout = 60_000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Authorization", "Bearer $apiKey")
+            }
+            try {
+                upstream.outputStream.use { it.write(rawBody) }
+                status = upstream.responseCode
+                val stream = if (status in 200..299) upstream.inputStream else upstream.errorStream
+                val responseText = stream?.bufferedReader(StandardCharsets.UTF_8)?.readText().orEmpty()
+                if (status in 200..299) {
+                    exchange.respondJson(status, responseText)
+                } else {
+                    // Normalize provider errors; never echo auth headers.
+                    val friendly = runCatching {
+                        json.parseToJsonElement(responseText).jsonObject["error"]
+                            ?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
+                    }.getOrNull()?.take(MAX_UPSTREAM_ERROR_CHARS)
+                        ?: "Upstream provider error"
+                    exchange.respondJson(
+                        status,
+                        """{"error":{"message":${jsonString(friendly)},"upstreamStatus":$status}}"""
+                    )
+                }
+            } finally {
+                upstream.disconnect()
+            }
+        } catch (e: Exception) {
+            status = 502
+            val message = e.message?.take(MAX_UPSTREAM_ERROR_CHARS) ?: "Backend failure"
+            runCatching {
+                exchange.respondJson(502, """{"error":{"message":${jsonString(message)}}}""")
+            }
+        } finally {
+            // Safe access log: no message contents, no credentials.
+            println(
+                "${exchange.requestMethod} ${exchange.requestURI.path} -> $status " +
+                    "(${System.currentTimeMillis() - started}ms)"
+            )
+        }
+    }
+
+    server.start()
+    println("Backend proxy listening on http://0.0.0.0:$port")
+}
+
+/** Validates a chat-completions body; returns an error message or null when OK. */
+internal fun validateChatRequest(body: String, allowedModels: Set<String>): String? {
+    val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+        ?: return "Body must be a JSON object"
+    val model = root["model"]?.jsonPrimitive?.contentOrNull
+    if (allowedModels.isNotEmpty() && (model == null || model !in allowedModels)) {
+        return "Model not allowed"
+    }
+    val messages = runCatching { root["messages"]?.jsonArray }.getOrNull()
+        ?: return "messages array is required"
+    if (messages.isEmpty()) return "messages must not be empty"
+    if (messages.size > MAX_MESSAGES) return "Too many messages (max $MAX_MESSAGES)"
+    for (element in messages) {
+        val msg = runCatching { element.jsonObject }.getOrNull() ?: return "Each message must be an object"
+        val role = msg["role"]?.jsonPrimitive?.contentOrNull
+        if (role !in setOf("system", "user", "assistant")) return "Invalid message role"
+        if (msg["content"]?.jsonPrimitive?.contentOrNull == null) return "Message content is required"
+    }
+    return null
+}
+
+private fun HttpExchange.respondJson(status: Int, body: String) {
+    val bytes = body.toByteArray(StandardCharsets.UTF_8)
+    responseHeaders.set("Content-Type", "application/json; charset=utf-8")
+    sendResponseHeaders(status, bytes.size.toLong())
+    responseBody.use { it.write(bytes) }
+}
+
+internal fun jsonString(value: String): String = buildString {
+    append('"')
+    value.forEach { c ->
+        when (c) {
+            '"' -> append("\\\"")
+            '\\' -> append("\\\\")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> if (c < ' ') append("\\u%04x".format(c.code)) else append(c)
+        }
+    }
+    append('"')
+}
+
+/** Fixed-window per-client rate limiter (in-memory; restart resets it). */
+internal class RateLimiter(private val limitPerMinute: Int) {
+    private data class Window(val minute: Long, var count: Int)
+
+    private val windows = ConcurrentHashMap<String, Window>()
+
+    fun allow(client: String): Boolean {
+        if (limitPerMinute <= 0) return true
+        val minute = System.currentTimeMillis() / 60_000
+        val window = windows.compute(client) { _, existing ->
+            if (existing == null || existing.minute != minute) Window(minute, 0) else existing
+        }!!
+        synchronized(window) {
+            window.count += 1
+            return window.count <= limitPerMinute
+        }
+    }
+}

@@ -39,13 +39,11 @@ android {
         targetSdk = 34
         versionCode = 3
         versionName = "2.0.0"
-        // AI provider config (2.0): supplied by the account holder via env at
-        // build time — never committed. Empty key = assistant shows an honest
-        // "not configured" state. See AI-PROVIDERS.md.
-        buildConfigField("String", "AI_API_KEY", "\"${System.getenv("DAYGRID_AI_API_KEY") ?: ""}\"")
+        // AI proxy configuration (2.0): app communicates ONLY with the secure backend proxy.
+        // Zero private provider API keys are ever stored in or shipped with the Android app.
         buildConfigField(
             "String", "AI_BASE_URL",
-            "\"${System.getenv("DAYGRID_AI_BASE_URL") ?: "https://api.openai.com/v1"}\""
+            "\"${System.getenv("DAYGRID_AI_PROXY_URL") ?: "http://10.0.2.2:8787"}\""
         )
         buildConfigField(
             "String", "AI_MODEL",

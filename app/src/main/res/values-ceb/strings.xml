@@ -222,6 +222,12 @@
     <string name="assistant_error_http">Ang provider nagbalik og sayop (HTTP %1$d). Palihug sulayi pag-usab.</string>
     <string name="assistant_clear_history">Tangtanga ang panagsulti</string>
     <string name="assistant_clear_confirm">Tangtanga ang tibuok panagsulti sa assistant niining device?</string>
+    <string name="assistant_new_chat">Bag-ong panagsulti</string>
+    <string name="assistant_error_backend_unavailable">Dili maabot ang DayGrid AI backend. Siguroha nga nagdagan kini, unya sulayi pag-usab.</string>
+    <string name="assistant_error_unauthorized">Gisalikway sa AI backend ang hangyo. Susiha ang configuration sa backend.</string>
+    <string name="assistant_error_rate_limited">Sobra ka daghan ang mga hangyo karon. Paghulat gamay, unya sulayi pag-usab.</string>
+    <string name="assistant_error_server">Temporarily wala magamit ang AI service (HTTP %1$d). Sulayi pag-usab unya.</string>
+    <string name="assistant_error_timeout">Na-timeout ang AI hangyo. Palihug sulayi pag-usab.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Ipaambit ang konteksto karon</string>
     <string name="ai_context_desc">Iapil ang mga buluhaton ug batasan karon sa mga AI hangyo aron makatubag base sa imong adlaw. Ipadala lamang sa gitakdang provider, kung magpadala ka og mensahe.</string>
@@ -231,4 +237,6 @@
     <string name="ai_prompt_focus">Unsay angay nakong tutukan karon?</string>
     <string name="ai_prompt_summary">Sumaryoha ang akong pag-uswag sa batasan</string>
     <string name="ai_prompt_tasks">Tabangi ko sa pag-organisar sa akong mga buluhaton</string>
+    <string name="ai_prompt_week">Susiha ang akong pag-uswag sa semana</string>
+    <string name="ai_privacy_note">Ang mga mensahe moagi sa DayGrid backend padulong sa gitakdang AI provider ug mahimong iproseso ubos sa privacy policy niini. Wala gayod mga API key sa app.</string>
 </resources>

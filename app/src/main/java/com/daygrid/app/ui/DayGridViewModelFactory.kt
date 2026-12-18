@@ -3,6 +3,8 @@ package com.daygrid.app.ui
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.daygrid.app.data.CategoryRepository
 import com.daygrid.app.data.DayGridDatabase
 import com.daygrid.app.data.HabitRepository
@@ -45,8 +47,24 @@ class DayGridViewModelFactory(context: Context) : ViewModelProvider.Factory {
             SettingsViewModel(appContext, settingsRepo, categoryRepo, db, aiRepo) as T
         com.daygrid.app.ui.assistant.AssistantViewModel::class.java ->
             com.daygrid.app.ui.assistant.AssistantViewModel(
+                androidx.lifecycle.SavedStateHandle(),
                 appContext, aiRepo, habitRepo, taskRepo, settingsRepo
             ) as T
         else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
+
+    /**
+     * Overload used by `viewModel()` inside Navigation Compose: the assistant
+     * gets a real SavedStateHandle so unsent drafts survive process death.
+     */
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T =
+        if (modelClass == com.daygrid.app.ui.assistant.AssistantViewModel::class.java) {
+            com.daygrid.app.ui.assistant.AssistantViewModel(
+                extras.createSavedStateHandle(),
+                appContext, aiRepo, habitRepo, taskRepo, settingsRepo
+            ) as T
+        } else {
+            create(modelClass)
+        }
 }

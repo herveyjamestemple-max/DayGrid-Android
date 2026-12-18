@@ -41,4 +41,20 @@ class SettingsRepositoryTest {
         assertTrue(relaunched.onboardingCompleted.first())
         assertEquals(2, relaunched.theme.first())
     }
+
+    @Test
+    fun aiContextSharing_defaultsOff_andCanBeDisabledAgain() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        // Privacy requirement: context sharing is opt-in, OFF by default.
+        val fresh = SettingsRepository(context)
+        assertFalse(fresh.aiContextEnabled.first())
+
+        SettingsRepository(context).setAiContextEnabled(true)
+        assertTrue(SettingsRepository(context).aiContextEnabled.first())
+
+        // The user can disable sharing at any time.
+        SettingsRepository(context).setAiContextEnabled(false)
+        assertFalse(SettingsRepository(context).aiContextEnabled.first())
+    }
 }

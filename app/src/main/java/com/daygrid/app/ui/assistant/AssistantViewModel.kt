@@ -1,6 +1,7 @@
 package com.daygrid.app.ui.assistant
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daygrid.app.R
@@ -26,17 +27,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * DayGrid Assistant (2.0): conversational AI over an OpenAI-compatible
- * endpoint configured by the account holder (see AI-PROVIDERS.md).
+ * DayGrid Assistant (2.0): conversational AI through the DayGrid backend
+ * proxy (no credentials on device; see AI-PROVIDERS.md).
  *
  * Honesty rules enforced here:
  * - Nothing is sent anywhere while offline; the user message stays in
  *   local history and Retry re-attempts the same request (no duplicates).
- * - No provider configured -> typed NotConfigured error, never fake text.
+ * - No backend configured -> typed NotConfigured error, never fake text.
  * - Today's context is included only when the user opted in (Settings).
  * - The assistant can only converse: it never writes to tasks/habits.
+ * - The unsent draft survives process death (SavedStateHandle).
  */
 class AssistantViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val appContext: Context,
     private val aiRepo: AiRepository,
     private val habitRepo: HabitRepository,
@@ -50,8 +53,7 @@ class AssistantViewModel(
         .map { list -> list.filter { it.role != AiRole.SYSTEM } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _draft = MutableStateFlow("")
-    val draft: StateFlow<String> = _draft
+    val draft: StateFlow<String> = savedStateHandle.getStateFlow(KEY_DRAFT, "")
 
     private val _isSending = MutableStateFlow(false)
     val isSending: StateFlow<Boolean> = _isSending
@@ -65,19 +67,20 @@ class AssistantViewModel(
     private var sendJob: Job? = null
 
     fun onDraftChange(value: String) {
-        _draft.value = value
+        savedStateHandle[KEY_DRAFT] = value.take(MAX_INPUT_CHARS)
     }
 
     fun send() {
-        val text = _draft.value.trim()
+        val text = draft.value.trim()
         if (text.isBlank() || _isSending.value) return
-        _draft.value = ""
+        savedStateHandle[KEY_DRAFT] = ""
         sendJob = viewModelScope.launch {
             aiRepo.append(AiRole.USER, text)
             requestAssistantReply()
         }
     }
 
+    /** Re-attempts the last request without re-inserting the user message. */
     fun retry() {
         if (_isSending.value) return
         sendJob = viewModelScope.launch { requestAssistantReply() }
@@ -89,13 +92,16 @@ class AssistantViewModel(
         _isSending.value = false
     }
 
-    fun clearHistory() {
+    /** Starts a fresh conversation (UI confirms first). */
+    fun startNewConversation() {
         cancelSending()
         viewModelScope.launch {
             aiRepo.clearHistory()
             _error.value = null
         }
     }
+
+    fun clearHistory() = startNewConversation()
 
     private suspend fun requestAssistantReply() {
         _error.value = null
@@ -111,27 +117,32 @@ class AssistantViewModel(
             } else {
                 null
             }
-            val requestMessages = listOf(systemMessage(contextSummary)) + history.takeLast(20)
+            val requestMessages = listOf(systemMessage(contextSummary)) + history.takeLast(MAX_HISTORY_MESSAGES)
             provider.chat(requestMessages).fold(
-                onSuccess = { reply ->
-                    aiRepo.append(AiRole.ASSISTANT, reply)
-                },
-                onFailure = { throwable ->
-                    _error.value = when (throwable) {
-                        is AiException.NotConfigured ->
-                            appContext.getString(R.string.assistant_not_configured)
-                        is AiException.Offline ->
-                            appContext.getString(R.string.assistant_offline)
-                        is AiException.Http ->
-                            appContext.getString(R.string.assistant_error_http, throwable.code)
-                        else ->
-                            appContext.getString(R.string.assistant_error_generic)
-                    }
-                }
+                onSuccess = { reply -> aiRepo.append(AiRole.ASSISTANT, reply) },
+                onFailure = { throwable -> _error.value = throwable.toUserMessage() }
             )
         } finally {
             _isSending.value = false
         }
+    }
+
+    private fun Throwable.toUserMessage(): String = when (this) {
+        is AiException.NotConfigured -> appContext.getString(R.string.assistant_not_configured)
+        is AiException.Offline -> appContext.getString(R.string.assistant_offline)
+        is AiException.BackendUnavailable ->
+            appContext.getString(R.string.assistant_error_backend_unavailable)
+        is AiException.Unauthorized ->
+            appContext.getString(R.string.assistant_error_unauthorized)
+        is AiException.RateLimited ->
+            appContext.getString(R.string.assistant_error_rate_limited)
+        is AiException.ServerError ->
+            appContext.getString(R.string.assistant_error_server, code)
+        is AiException.Http ->
+            appContext.getString(R.string.assistant_error_http, code)
+        is AiException.Timeout -> appContext.getString(R.string.assistant_error_timeout)
+        is AiException.BadResponse -> appContext.getString(R.string.assistant_error_generic)
+        else -> appContext.getString(R.string.assistant_error_generic)
     }
 
     private suspend fun buildContextSummary(): String {
@@ -146,5 +157,11 @@ class AssistantViewModel(
             overdueTasks = overdue,
             todayHabits = habits.map { it to (it.id in completedIds) }
         )
+    }
+
+    companion object {
+        const val KEY_DRAFT = "ai_draft"
+        const val MAX_INPUT_CHARS = 2_000
+        const val MAX_HISTORY_MESSAGES = 20
     }
 }

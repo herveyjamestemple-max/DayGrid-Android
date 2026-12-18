@@ -210,6 +210,12 @@
     <string name="assistant_error_http">The provider returned an error (HTTP %1$d). Please retry.</string>
     <string name="assistant_clear_history">Clear conversation</string>
     <string name="assistant_clear_confirm">Delete the whole assistant conversation from this device?</string>
+    <string name="assistant_new_chat">New conversation</string>
+    <string name="assistant_error_backend_unavailable">Can\'t reach the DayGrid AI backend. Check that it is running, then retry.</string>
+    <string name="assistant_error_unauthorized">The AI backend rejected the request. Check the backend configuration.</string>
+    <string name="assistant_error_rate_limited">Too many requests right now. Wait a moment, then retry.</string>
+    <string name="assistant_error_server">The AI service is temporarily unavailable (HTTP %1$d). Retry shortly.</string>
+    <string name="assistant_error_timeout">The AI request timed out. Please retry.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Share today\'s context</string>
     <string name="ai_context_desc">Include today\'s tasks and habits in AI requests so answers can reference your day. Sent only to the configured provider, only when you send a message.</string>
@@ -219,6 +225,8 @@
     <string name="ai_prompt_focus">What should I focus on today?</string>
     <string name="ai_prompt_summary">Summarize my habit progress</string>
     <string name="ai_prompt_tasks">Help me organize my tasks</string>
+    <string name="ai_prompt_week">Review my weekly progress</string>
+    <string name="ai_privacy_note">Messages go through the DayGrid backend to the configured AI provider and may be processed under that provider\'s privacy policy. API keys never live in the app.</string>
     <string name="backup_export">Export backup</string>
     <string name="backup_import">Import backup</string>
     <string name="backup_last">Last backup: %1$s</string>

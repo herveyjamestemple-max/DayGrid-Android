@@ -26,7 +26,7 @@ class HomeViewModel(
 
     init {
         viewModelScope.launch {
-            todayHabits.first()
+            runCatching { todayHabits.first() }
             _isLoaded.value = true
         }
     }

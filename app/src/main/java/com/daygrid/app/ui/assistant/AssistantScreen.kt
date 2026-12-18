@@ -1,21 +1,22 @@
 package com.daygrid.app.ui.assistant
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -32,12 +33,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -45,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.daygrid.app.R
 import com.daygrid.app.data.AiMessage
 import com.daygrid.app.data.AiRole
+import com.daygrid.app.ui.components.MarkdownLite
 import com.daygrid.app.ui.components.TypingIndicator
 
 /**
@@ -65,6 +69,18 @@ fun AssistantScreen(
     val error by viewModel.error.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     var showClearConfirm by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    // Keep the newest message / typing indicator visible.
+    LaunchedEffect(messages.size, isSending, error) {
+        val target = when {
+            isSending -> messages.size + 1
+            error != null -> messages.size + 1
+            messages.isNotEmpty() -> messages.size
+            else -> 0
+        }
+        if (target > 0) listState.animateScrollToItem((target - 1).coerceAtLeast(0))
+    }
 
     Scaffold(
         modifier = modifier,
@@ -81,7 +97,16 @@ fun AssistantScreen(
                 actions = {
                     if (messages.isNotEmpty()) {
                         IconButton(onClick = { showClearConfirm = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.assistant_clear_history))
+                            Icon(
+                                Icons.Filled.AddComment,
+                                contentDescription = stringResource(R.string.assistant_new_chat)
+                            )
+                        }
+                        IconButton(onClick = { showClearConfirm = true }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.assistant_clear_history)
+                            )
                         }
                     }
                 },
@@ -95,6 +120,7 @@ fun AssistantScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
         ) {
             if (!isOnline) {
                 Surface(
@@ -111,6 +137,7 @@ fun AssistantScreen(
             }
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -133,8 +160,9 @@ fun AssistantScreen(
                             listOf(
                                 R.string.ai_prompt_today,
                                 R.string.ai_prompt_focus,
+                                R.string.ai_prompt_tasks,
                                 R.string.ai_prompt_summary,
-                                R.string.ai_prompt_tasks
+                                R.string.ai_prompt_week
                             ).forEach { promptRes ->
                                 val prompt = stringResource(promptRes)
                                 OutlinedButton(
@@ -147,12 +175,36 @@ fun AssistantScreen(
                                     Text(prompt)
                                 }
                             }
+                            Text(
+                                text = stringResource(R.string.ai_privacy_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
 
                 items(messages, key = { it.id }) { message ->
-                    MessageBubble(message)
+                    // Entrance animation: fade + slight rise as each message appears.
+                    val visibleState = remember {
+                        androidx.compose.animation.core.MutableTransitionState(false)
+                            .apply { targetState = true }
+                    }
+                    androidx.compose.animation.AnimatedVisibility(
+                        visibleState = visibleState,
+                        enter = androidx.compose.animation.fadeIn(
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = com.daygrid.app.ui.components.DayGridMotion.ELEMENT_MS
+                            )
+                        ) + androidx.compose.animation.slideInVertically(
+                            initialOffsetY = { it / 3 },
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = com.daygrid.app.ui.components.DayGridMotion.ELEMENT_MS
+                            )
+                        )
+                    ) {
+                        MessageBubble(message)
+                    }
                 }
 
                 if (isSending) {
@@ -165,7 +217,9 @@ fun AssistantScreen(
                                     bottomStart = 4.dp, bottomEnd = 18.dp
                                 )
                             ) {
-                                TypingIndicator(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                                TypingIndicator(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                )
                             }
                         }
                     }
@@ -191,7 +245,7 @@ fun AssistantScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
@@ -199,18 +253,26 @@ fun AssistantScreen(
                     onValueChange = { viewModel.onDraftChange(it) },
                     placeholder = { Text(stringResource(R.string.assistant_placeholder)) },
                     modifier = Modifier.weight(1f),
-                    maxLines = 4
+                    maxLines = 5,
+                    supportingText = if (draft.length > 1_800) {
+                        { Text("${draft.length} / ${AssistantViewModel.MAX_INPUT_CHARS}") }
+                    } else {
+                        null
+                    }
                 )
                 if (isSending) {
                     TextButton(onClick = { viewModel.cancelSending() }) {
                         Text(stringResource(R.string.assistant_cancel))
                     }
                 } else {
-                    Button(
+                    IconButton(
                         onClick = { viewModel.send() },
                         enabled = draft.isNotBlank()
                     ) {
-                        Text(stringResource(R.string.assistant_send))
+                        Icon(
+                            Icons.AutoMirrored.Filled.Send,
+                            contentDescription = stringResource(R.string.assistant_send)
+                        )
                     }
                 }
             }
@@ -225,7 +287,7 @@ fun AssistantScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.clearHistory()
+                        viewModel.startNewConversation()
                         showClearConfirm = false
                     },
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
@@ -245,9 +307,13 @@ fun AssistantScreen(
 @Composable
 private fun MessageBubble(message: AiMessage) {
     val isUser = message.role == AiRole.USER
-    Row(
+    val context = LocalContext.current
+    val timeFormat = remember(context) {
+        android.text.format.DateFormat.getTimeFormat(context)
+    }
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
+        horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
     ) {
         Surface(
             color = if (isUser) MaterialTheme.colorScheme.primaryContainer
@@ -259,13 +325,27 @@ private fun MessageBubble(message: AiMessage) {
                 bottomStart = if (isUser) 18.dp else 4.dp,
                 bottomEnd = if (isUser) 4.dp else 18.dp
             ),
-            modifier = Modifier.widthIn(max = 300.dp)
+            modifier = Modifier.widthIn(max = 320.dp)
         ) {
-            Text(
-                text = message.content,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-            )
+            if (isUser) {
+                Text(
+                    text = message.content,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                )
+            } else {
+                Text(
+                    text = MarkdownLite.render(message.content),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                )
+            }
         }
+        Text(
+            text = timeFormat.format(java.util.Date(message.createdAt)),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+        )
     }
 }

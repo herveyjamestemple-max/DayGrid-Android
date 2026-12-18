@@ -1,5 +1,45 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (2.0.0, AI completion phase) — Secure backend, assistant polish, real error taxonomy
+
+### Security architecture (breaking change from the earlier groundwork)
+- **No AI credentials in the Android app.** Removed `AI_API_KEY` from
+  `BuildConfig`; the app now talks only to a backend proxy URL
+  (`DAYGRID_AI_PROXY_URL`, default `http://10.0.2.2:8787`).
+- **New `backend/` module** (Kotlin/JVM): holds `DAYGRID_AI_API_KEY`
+  server-side, validates requests, enforces a 256 KiB body cap, per-client
+  rate limits, upstream timeouts, optional model allowlist and optional
+  shared-secret auth, normalizes provider errors and logs only method/path/
+  status/duration. 9 unit tests.
+- **Network policy**: added the `INTERNET` permission (AI-only usage; all
+  local features stay offline) and a network-security config that permits
+  cleartext **only** for local development hosts (`10.0.2.2`, localhost,
+  127.0.0.1) — production endpoints must be HTTPS.
+
+### Assistant UX
+- Markdown-lite rendering (headings/lists/bold/italic/inline code/code
+  blocks) via a dependency-free parser (8 unit tests).
+- Per-message timestamps, entrance animations, auto-scroll, IME-aware
+  layout, new-conversation action, clear-with-confirmation.
+- Draft survives process death (`SavedStateHandle`); 2,000-char input cap;
+  duplicate-send guard; retry re-attempts the request without re-inserting
+  the user message; cancel while sending.
+
+### Error taxonomy (honest states)
+- Distinct typed failures: offline, backend unreachable, unauthorized,
+  rate limited, server error, generic HTTP, timeout, invalid response.
+- 10 provider integration tests against a real local HTTP server cover
+  success parsing, request serialization, malformed/empty responses, 401,
+  429, 500, generic status, timeout and connection refused.
+
+### Verification
+- App unit tests **71/71**, backend **9/9**, `lintDebug` clean, debug +
+  unsigned release APK + AAB built.
+- Backend proxy verified end-to-end with a mock upstream (Android-free):
+  health, forwarding with server-side Bearer key, 400 validation, 405, 413
+  cap. **Live AI remains BLOCKED** (no `DAYGRID_AI_API_KEY` in this
+  environment) and is not claimed as verified.
+
 ## 2026-12-18 (2.0.0) — Premium transformation: brand identity, motion/loading, offline mode, AI groundwork
 
 Branch `feature/2.0-transformation`. Version **2.0.0** (code 3).

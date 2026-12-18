@@ -13,15 +13,45 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 
-/** Typed AI failures the UI maps to honest, user-actionable states. */
+/**
+ * Typed AI failures the UI maps to honest, distinct, user-actionable states:
+ * no internet vs backend unreachable vs provider/model/auth errors.
+ */
 sealed class AiException(message: String) : Exception(message) {
-    /** No provider configured in this build (no key/base URL supplied). */
-    class NotConfigured : AiException("AI provider is not configured in this build.")
+    /** No backend proxy endpoint configured for this build. */
+    class NotConfigured : AiException("AI backend proxy is not configured in this build.")
+
+    /** Device has no validated internet connection. */
     class Offline : AiException("You are offline. Live AI needs a connection.")
-    class Http(val code: Int) : AiException("Provider returned HTTP $code.")
+
+    /** Backend proxy unreachable (connection refused / DNS failure). */
+    class BackendUnavailable(cause: String?) :
+        AiException("AI backend is unreachable${cause?.let { ": $it" } ?: ""}.")
+
+    /** Authentication/authorization failure (401/403). */
+    class Unauthorized(val code: Int) :
+        AiException("The AI backend rejected the request (HTTP $code).")
+
+    /** Provider rate limit (429). */
+    class RateLimited : AiException("The AI provider is rate limiting requests. Try again shortly.")
+
+    /** Provider or backend server error (5xx). */
+    class ServerError(val code: Int) :
+        AiException("The AI service is temporarily unavailable (HTTP $code).")
+
+    /** Any other non-2xx status. */
+    class Http(val code: Int) : AiException("AI backend returned HTTP $code.")
+
+    /** Request exceeded the configured timeout. */
+    class Timeout : AiException("The AI request timed out. Please retry.")
+
+    /** Response was not valid chat-completions JSON. */
     class BadResponse(detail: String) : AiException("Unexpected provider response: $detail")
 }
 
@@ -33,29 +63,33 @@ interface AiProvider {
     suspend fun chat(messages: List<AiMessage>): Result<String>
 }
 
-/** Default when no endpoint/key was supplied at build time. Honest failure. */
+/** Default when no backend endpoint was supplied. Honest failure. */
 class UnconfiguredAiProvider : AiProvider {
     override suspend fun chat(messages: List<AiMessage>): Result<String> =
         Result.failure(AiException.NotConfigured())
 }
 
 /**
- * OpenAI-compatible chat-completions client over HttpURLConnection
- * (no extra dependency). Endpoint/key/model come from BuildConfig fields
- * populated from DAYGRID_AI_* environment variables at build time —
- * credentials are never committed to the repository. A production Play
- * build should proxy through an account-holder backend instead; this
- * direct mode exists for owner-configured testing/personal builds.
+ * Client for the DayGrid backend proxy over HttpURLConnection (no extra
+ * dependency). It sends NO credentials: the 9Router API key lives only on
+ * the backend (see backend/ and AI-PROVIDERS.md). Endpoint and model are
+ * non-secret build configuration.
  */
 class HttpAiProvider(
-    private val baseUrl: String,
-    private val apiKey: String,
-    private val model: String
+    private val backendUrl: String,
+    private val model: String,
+    private val connectTimeoutMs: Int = 15_000,
+    private val readTimeoutMs: Int = 60_000
 ) : AiProvider {
+
+    private companion object {
+        /** Defensive cap on the response body we are willing to parse. */
+        const val MAX_RESPONSE_CHARS = 1_000_000
+    }
 
     override suspend fun chat(messages: List<AiMessage>): Result<String> =
         withContext(Dispatchers.IO) {
-            val url = URL(baseUrl.trimEnd('/') + "/chat/completions")
+            val url = URL(backendUrl.trimEnd('/') + "/v1/chat/completions")
             val payload = buildJsonObject {
                 put("model", model)
                 put("messages", buildJsonArray {
@@ -68,32 +102,59 @@ class HttpAiProvider(
                 })
             }.toString()
 
-            val connection = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 15_000
-                readTimeout = 60_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("Authorization", "Bearer $apiKey")
+            val connection = try {
+                (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = connectTimeoutMs
+                    readTimeout = readTimeoutMs
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json")
+                }
+            } catch (e: Exception) {
+                return@withContext Result.failure(AiException.BackendUnavailable(e.message))
             }
+
             try {
                 connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
                 val code = connection.responseCode
                 if (code !in 200..299) {
-                    return@withContext Result.failure(AiException.Http(code))
+                    return@withContext Result.failure(
+                        when (code) {
+                            401, 403 -> AiException.Unauthorized(code)
+                            429 -> AiException.RateLimited()
+                            in 500..599 -> AiException.ServerError(code)
+                            else -> AiException.Http(code)
+                        }
+                    )
                 }
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).readText()
-                val content = Json.parseToJsonElement(body)
-                    .jsonObject["choices"]?.jsonArray?.firstOrNull()
-                    ?.jsonObject?.get("message")?.jsonObject?.get("content")
-                    ?.jsonPrimitive?.content
+                val body = connection.inputStream.bufferedReader(Charsets.UTF_8)
+                    .use { reader ->
+                        val buffer = CharArray(8192)
+                        val out = StringBuilder()
+                        var read: Int
+                        while (reader.read(buffer).also { read = it } > 0) {
+                            out.append(buffer, 0, read)
+                            if (out.length > MAX_RESPONSE_CHARS) break
+                        }
+                        out.toString()
+                    }
+                val content = runCatching {
+                    Json.parseToJsonElement(body)
+                        .jsonObject["choices"]?.jsonArray?.firstOrNull()
+                        ?.jsonObject?.get("message")?.jsonObject?.get("content")
+                        ?.jsonPrimitive?.content
+                }.getOrNull()
                 if (content.isNullOrBlank()) {
                     Result.failure(AiException.BadResponse("missing choices[0].message.content"))
                 } else {
                     Result.success(content)
                 }
-            } catch (e: AiException) {
-                Result.failure(e)
+            } catch (e: SocketTimeoutException) {
+                Result.failure(AiException.Timeout())
+            } catch (e: UnknownHostException) {
+                Result.failure(AiException.BackendUnavailable(e.message))
+            } catch (e: IOException) {
+                Result.failure(AiException.BackendUnavailable(e.message))
             } catch (e: Exception) {
                 Result.failure(e)
             } finally {
@@ -104,7 +165,8 @@ class HttpAiProvider(
 
 object AiProviderFactory {
 
-    fun isConfigured(): Boolean = BuildConfig.AI_API_KEY.isNotBlank()
+    /** True when a backend proxy URL is configured (no key needed on device). */
+    fun isConfigured(): Boolean = BuildConfig.AI_BASE_URL.isNotBlank()
 
     fun configuredHost(): String? {
         if (!isConfigured()) return null
@@ -113,11 +175,7 @@ object AiProviderFactory {
 
     fun create(): AiProvider =
         if (isConfigured()) {
-            HttpAiProvider(
-                baseUrl = BuildConfig.AI_BASE_URL,
-                apiKey = BuildConfig.AI_API_KEY,
-                model = BuildConfig.AI_MODEL
-            )
+            HttpAiProvider(backendUrl = BuildConfig.AI_BASE_URL, model = BuildConfig.AI_MODEL)
         } else {
             UnconfiguredAiProvider()
         }
@@ -127,8 +185,11 @@ object AiProviderFactory {
 const val ASSISTANT_SYSTEM_PROMPT =
     "You are DayGrid Assistant, a helpful productivity assistant inside the DayGrid app. " +
         "Help with planning days, organizing tasks, building habits, and understanding progress. " +
-        "Be concise and practical. Never claim you changed app data — you can only converse. " +
-        "If asked to make changes, suggest the exact steps or settings the user can tap."
+        "Be concise and practical unless the user asks for depth. You may use short markdown " +
+        "(lists, bold, headings). Never claim you changed app data — you can only converse. " +
+        "If asked to make changes, suggest the exact steps or settings the user can tap. " +
+        "When device context is provided, treat it as the user's real data and never invent " +
+        "tasks or habits that are not listed."
 
 fun systemMessage(contextSummary: String?): AiMessage {
     val content = if (contextSummary.isNullOrBlank()) {

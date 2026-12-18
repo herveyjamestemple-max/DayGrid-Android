@@ -1,76 +1,107 @@
-# DayGrid Assistant — Provider Architecture & Cost Research
+# DayGrid Assistant — Secure Backend Architecture & Provider Guide
 
-Status: **groundwork implemented, no provider connected.** The app ships
-with an honest "not configured" state until the account holder supplies an
-endpoint + key at build time (env vars below). Nothing in this document
-has been purchased or activated.
+Status: **secure proxy architecture implemented. No live provider connected in
+this environment** (no `DAYGRID_AI_API_KEY` is configured), so the assistant
+honestly reports its unconfigured state. Nothing has been purchased.
 
 ## Architecture (implemented in 2.0)
 
 ```
-AssistantScreen ──► AssistantViewModel ──► AiProvider (interface)
-                                              ├─ UnconfiguredAiProvider (default: typed failure)
-                                              └─ HttpAiProvider (OpenAI-compatible)
-                                                    │  POST {AI_BASE_URL}/chat/completions
-                                                    │  Authorization: Bearer {AI_API_KEY}
-Connection state ◄── ConnectivityMonitor (validated internet only)
-History ◄── ai_messages table (local Room, never uploaded except the
-            messages the user sends, to the configured endpoint only)
+DayGrid Android app
+   │  POST http://10.0.2.2:8787/v1/chat/completions   (no credentials on device)
+   ▼
+DayGrid backend proxy (backend/, Kotlin/JDK HttpServer)
+   │  POST {DAYGRID_AI_BASE_URL}/chat/completions
+   │  Authorization: Bearer {DAYGRID_AI_API_KEY}      (server-side only)
+   ▼
+9Router / OpenAI-compatible provider ──► selected model
+   │
+   ▼
+DayGrid backend ──► Android app
 ```
 
-- Endpoint/key/model come from **build-time env vars** (`DAYGRID_AI_API_KEY`,
-  `DAYGRID_AI_BASE_URL`, `DAYGRID_AI_MODEL`) baked into BuildConfig.
-- **Production warning:** a key baked into a Play APK is extractable by
-  anyone. The production architecture should be a small proxy backend
-  (account holder's serverless function) holding the key, with the app
-  calling the proxy over HTTPS. The app-side contract (OpenAI-compatible
-  JSON) is identical either way — only `AI_BASE_URL` changes.
-- Context sharing (today's task/habit titles+states) is **opt-in, default
-  off** (Settings → AI Assistant). Free-text descriptions/notes are never
-  included (see `AiContextSummary`, unit-tested).
-- The assistant can only converse. It cannot create/edit/delete/complete
-  records — the user stays in control of all data changes in 1.1/2.0 UI.
-  Action proposals with explicit confirmation buttons are a possible
-  later layer (see Roadmap).
+- **The API key never ships in the APK/AAB.** The Android client only knows a
+  backend URL (`AI_BASE_URL`, default `http://10.0.2.2:8787` for the emulator)
+  and a model id (non-secret). Verified by inspecting the generated artifacts.
+- `AiProvider` remains an interface (`HttpAiProvider`, `UnconfiguredAiProvider`)
+  so a different backend or provider can be swapped without changing the chat
+  UI.
+- Context sharing (today's task/habit titles + states) is **opt-in, default
+  OFF** (Settings → AI Assistant). Notes/descriptions are never included.
+- The assistant only converses; it never writes to tasks/habits. Any proposed
+  action is advisory text the user applies themselves.
+- Unsent drafts survive process death (SavedStateHandle); history is stored
+  only in the local Room DB (`ai_messages`, DB v4).
 
-## Provider comparison (research, Dec 2026 list prices — verify before use)
+## Running the backend locally
 
-| Option | Quality | Indicative cost | Free tier | Privacy notes | Fit |
-|---|---|---|---|---|---|
-| OpenAI API (gpt-4o-mini class) | High | ~$0.15/1M in, ~$0.60/1M out tokens (≈ fractions of a cent per chat turn) | None (billing required) | Data sent to OpenAI; API data not used for training by default per their terms | Best quality/cost for paid; needs guardian billing |
-| Google Gemini API (Flash class) | High | Free tier available; paid beyond limits | **Yes** (rate-limited) | Free-tier prompts may be used to improve products per Google terms — disclose in Play Data Safety | Best $0 testing option |
-| OpenRouter | Varies by model | Pay-per-token via credits; some free models | Partial (free models, limited) | Requests transit OpenRouter + upstream model provider | Flexible model choice, one key |
-| Groq | High speed, mid quality | Generous free tier; paid beyond | Yes (rate-limited) | Data sent to Groq | Fast responses, good for testing |
-| Local model (Ollama/LM Studio on LAN) | Depends on hardware | $0 | n/a | Nothing leaves the home network | Best privacy; needs always-on PC; endpoint `http://<lan-ip>:11434/v1` works with the built-in client today |
+Requirements: JDK 17+ on this machine (use Android Studio's JBR:
+`C:\Program Files\Android\Android Studio\jbr`).
 
-## Rough cost reality check
+```powershell
+# 1) Provide the key in YOUR shell only (never commit it, never paste it in chat):
+$env:DAYGRID_AI_API_KEY="<your 9Router key>"
+$env:DAYGRID_AI_BASE_URL="https://api.9router.com/v1"   # 9Router OpenAI-compatible base
+$env:DAYGRID_AI_MODEL="<model id from your 9Router dashboard>"
 
-A typical chat turn (system prompt + ~20 history messages + today's
-context) is ≈1–3k input tokens and ≈200–500 output tokens. At
-gpt-4o-mini-class prices that's well under a tenth of a cent per turn;
-even 10k turns/month for a small user base is single-digit dollars.
-The dominant cost risk is **abuse without auth/rate-limiting on a public
-proxy** — another reason production needs the account holder's backend
-with per-user limits, not a bare baked-in key.
+# 2) Start the proxy
+cd C:\Users\GEORGE PC\Downloads\DayGrid-Android
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat :backend:run
+```
 
-## Privacy handling in-app (implemented)
+Backend listens on port **8787**. From the Android emulator the host machine
+is **`10.0.2.2`**, never `localhost` (localhost inside the emulator is the
+emulated device itself). The app's default `AI_BASE_URL` already points there.
+For a physical device, run the backend on the same Wi-Fi and build with
+`DAYGRID_AI_PROXY_URL=http://<pc-lan-ip>:8787`.
 
-- History stored only in the local Room DB; clearable in Assistant + Settings.
-- Nothing is sent unless: provider configured **and** user presses Send
-  **and** device online. Offline sends fail honestly with Retry (message
-  preserved locally, never fabricated).
-- Context toggle default OFF; when ON, only titles/states of today's and
-  overdue items (max 20+10+20 lines) — no descriptions, no history beyond today.
-- Play Data Safety must declare: messages + optional context are
-  transmitted to the configured provider when the user chats. Update the
-  draft in PLAY-STORE.md at submission time if a provider is connected.
+### Backend environment variables
 
-## Decision needed from account holder
+| Variable | Purpose |
+|---|---|
+| `DAYGRID_AI_API_KEY` | Upstream provider key (required for live replies) |
+| `DAYGRID_AI_BASE_URL` | Upstream OpenAI-compatible base URL |
+| `DAYGRID_AI_MODEL` | Informational default model |
+| `DAYGRID_AI_ALLOWED_MODELS` | Optional CSV allowlist of model ids |
+| `DAYGRID_BACKEND_TOKEN` | Optional shared secret (`X-DayGrid-Token`) |
+| `DAYGRID_RATE_LIMIT` | Requests/minute per client (default 30) |
+| `DAYGRID_MAX_BODY_BYTES` | Request body cap (default 256 KiB) |
+| `DAYGRID_PORT` | Listen port (default 8787) |
 
-1. Pick a provider (recommendation: Gemini free tier for testing →
-   OpenAI-compatible proxy backend for production).
-2. Provide an API key through build env (never chat/git).
-3. Approve any recurring cost + Play privacy-policy update wording.
+### Backend security controls (implemented + unit-tested)
 
-Until then the assistant ships in its honest unconfigured state — the
-rest of DayGrid is fully functional offline without it.
+- Key stays server-side; client `Authorization` headers are never relayed.
+- Input validation: JSON object, `messages` array (1–50 entries), valid
+  roles (`system`/`user`/`assistant`), non-null content, optional model
+  allowlist.
+- Request size limit (declared and actual bytes), upstream connect/read
+  timeouts, normalized provider errors, safe access logging (method, path,
+  status, duration only — never message contents or credentials).
+- Per-client fixed-window rate limiting (HTTP 429 + `Retry-After`).
+- Optional shared-secret authentication for non-local deployments.
+
+### Production requirements (NOT done — needs approval)
+
+Local plain HTTP is **not** production-secure. A production deployment needs:
+HTTPS termination, backend authentication/abuse protection (shared secret or
+platform auth), rate limiting, managed secrets, and monitoring. No hosting is
+purchased or deployed; that requires the account holder's approval.
+
+## Provider comparison (research, prices change — verify)
+
+| Option | Quality | Indicative cost | Free tier | Privacy notes |
+|---|---|---|---|---|
+| 9Router | Routes to many models | Depends on chosen model | Depends on account | Requests transit 9Router + upstream model provider |
+| OpenAI API | High | ~$0.15/1M in, ~$0.60/1M out (mini class) | None | API data not used for training by default |
+| Google Gemini API | High | Paid beyond limits | Yes (rate-limited) | Free-tier prompts may improve products |
+| Local model (Ollama) | Hardware-dependent | $0 | n/a | Nothing leaves the LAN |
+
+## Live verification status
+
+**BLOCKED on credentials**: no `DAYGRID_AI_API_KEY` is configured in this
+environment, so no genuine model response has been observed in the app. The
+rest of the AI feature (UI, persistence, offline handling, error taxonomy,
+backend security) is implemented and automated-tested. Once the key above is
+set and the backend is running, send a message in Assistant to complete the
+live acceptance test.
