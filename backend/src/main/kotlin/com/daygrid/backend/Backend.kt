@@ -163,25 +163,23 @@ fun main() {
                 if (status in 200..299) {
                     exchange.respondJson(status, responseText)
                 } else {
-                    // Normalize provider errors; never echo auth headers.
-                    val friendly = runCatching {
-                        json.parseToJsonElement(responseText).jsonObject["error"]
-                            ?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull
-                    }.getOrNull()?.take(MAX_UPSTREAM_ERROR_CHARS)
-                        ?: "Upstream provider error"
-                    exchange.respondJson(
-                        status,
-                        """{"error":{"message":${jsonString(friendly)},"upstreamStatus":$status}}"""
+                    // Never forward raw provider error bodies: they can echo
+                    // API key fragments. Clients get a generic message; the
+                    // redacted detail goes only to the backend console.
+                    println(
+                        "Upstream error $status: " +
+                            redactSecrets(responseText).take(MAX_UPSTREAM_ERROR_CHARS)
                     )
+                    exchange.respondJson(status, upstreamErrorForClient(status))
                 }
             } finally {
                 upstream.disconnect()
             }
         } catch (e: Exception) {
             status = 502
-            val message = e.message?.take(MAX_UPSTREAM_ERROR_CHARS) ?: "Backend failure"
+            println("Backend failure: ${redactSecrets(e.message ?: "unknown error")}")
             runCatching {
-                exchange.respondJson(502, """{"error":{"message":${jsonString(message)}}}""")
+                exchange.respondJson(502, """{"error":{"message":"AI backend request failed"}}""")
             }
         } finally {
             // Safe access log: no message contents, no credentials.
@@ -204,6 +202,29 @@ fun main() {
  * An all-whitespace value becomes empty, which disables auth as before.
  */
 internal fun normalizedBackendToken(raw: String?): String = raw?.trim().orEmpty()
+
+/**
+ * The only upstream failure text Android clients ever receive. The raw
+ * provider body is never forwarded: providers sometimes echo API key
+ * fragments in their error messages.
+ */
+internal fun upstreamErrorForClient(status: Int): String =
+    """{"error":{"message":"The AI provider rejected the request","upstreamStatus":$status}}"""
+
+private val SECRET_PATTERNS = listOf(
+    Regex("""\bAIza[0-9A-Za-z_\-]{8,}"""),                 // Google API keys
+    Regex("""\bAQ\.[^\s"',]{8,}"""),                      // Gemini API keys
+    Regex("""\bsk-[A-Za-z0-9_\-]{8,}"""),                 // OpenAI-style keys
+    Regex("""(?i)\bBearer\s+\S+"""),                      // Authorization values
+    Regex("""(?i)(api[_\- ]?key|token|secret|password)\s*[:=]\s*[^\s,;"']+""")
+)
+
+/** Redacts credential-like fragments (diagnostics/logging only). */
+internal fun redactSecrets(text: String): String {
+    var out = text
+    SECRET_PATTERNS.forEach { pattern -> out = pattern.replace(out, "[REDACTED]") }
+    return out
+}
 
 /** Validates a chat-completions body; returns an error message or null when OK. */
 internal fun validateChatRequest(body: String, allowedModels: Set<String>): String? {

@@ -93,4 +93,53 @@ class BackendValidationTest {
         assertEquals("", normalizedBackendToken(null))
         assertEquals("", normalizedBackendToken("   \n"))
     }
+
+    // --- Error sanitization -------------------------------------------------
+
+    private val geminiKey = "AQ.TEST_fake_gemini_key"
+    private val googleKey = "AIzaTEST_fake_google_key"
+    private val openAiKey = "sk-TEST_fake_openai_key"
+
+    @Test
+    fun redactSecrets_removesGeminiKeyFragment() {
+        val raw = "Incorrect API key provided: $geminiKey. " +
+            "You can find your API key at https://platform.openai.com/account/api-keys."
+        val safe = redactSecrets(raw)
+        assertTrue(!safe.contains("AQ.TEST"))
+        assertTrue(!safe.contains(geminiKey.take(12)))
+        assertTrue(safe.contains("[REDACTED]"))
+    }
+
+    @Test
+    fun redactSecrets_removesGoogleAndOpenAiKeys() {
+        val safe = redactSecrets("bad key $googleKey and $openAiKey")
+        assertTrue(!safe.contains(googleKey))
+        assertTrue(!safe.contains(openAiKey))
+        assertTrue(!safe.contains("AIza"))
+        assertTrue(!safe.contains("sk-"))
+    }
+
+    @Test
+    fun redactSecrets_removesBearerAndKeyValueForms() {
+        val safe = redactSecrets("Authorization: Bearer abc.def-123456 api_key=supersecret123")
+        assertTrue(!safe.contains("abc.def-123456"))
+        assertTrue(!safe.contains("supersecret123"))
+    }
+
+    @Test
+    fun redactSecrets_keepsHarmlessText() {
+        val text = "Rate limit exceeded, retry after 60 seconds (status 429)."
+        assertEquals(text, redactSecrets(text))
+    }
+
+    @Test
+    fun upstreamErrorForClient_neverContainsProviderTextOrKeyFragments() {
+        // The client-facing body is independent of whatever the provider sent.
+        val clientBody = upstreamErrorForClient(401)
+        for (fragment in listOf("AQ.", "AIza", "sk-", "Bearer", geminiKey.take(8))) {
+            assertTrue(!clientBody.contains(fragment))
+        }
+        assertTrue(clientBody.contains("\"upstreamStatus\":401"))
+        assertTrue(clientBody.contains("The AI provider rejected the request"))
+    }
 }
