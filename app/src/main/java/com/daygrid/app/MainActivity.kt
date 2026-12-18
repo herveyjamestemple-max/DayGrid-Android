@@ -220,7 +220,7 @@ private fun BrandSplash(animate: Boolean) {
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(68.dp)
+                modifier = Modifier.size(80.dp)
             )
         }
         Spacer(modifier = Modifier.height(22.dp))

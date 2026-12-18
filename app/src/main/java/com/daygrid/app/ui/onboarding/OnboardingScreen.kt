@@ -126,7 +126,7 @@ fun OnboardingScreen(
                             painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
                             contentDescription = null,
                             tint = androidx.compose.ui.graphics.Color.Unspecified,
-                            modifier = Modifier.size(72.dp)
+                            modifier = Modifier.size(84.dp)
                         )
                     } else {
                         Icon(
