@@ -12,6 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -47,6 +48,14 @@ sealed class AiException(message: String) : Exception(message) {
 
     /** Any other non-2xx status. */
     class Http(val code: Int) : AiException("AI backend returned HTTP $code.")
+
+    /**
+     * The DayGrid backend accepted the request but the UPSTREAM provider
+     * rejected it. [upstreamStatus] comes from the backend's sanitized
+     * `upstreamStatus` field (no provider text is ever forwarded).
+     */
+    class ProviderError(val upstreamStatus: Int, val httpStatus: Int) :
+        AiException("AI provider returned $upstreamStatus (backend HTTP $httpStatus).")
 
     /** Request exceeded the configured timeout. */
     class Timeout : AiException("The AI request timed out. Please retry.")
@@ -126,12 +135,27 @@ class HttpAiProvider(
                 connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
                 val code = connection.responseCode
                 if (code !in 200..299) {
+                    // The backend's sanitized body may carry upstreamStatus,
+                    // which lets us distinguish a provider rejection from a
+                    // DayGrid backend auth failure. No provider text is read
+                    // into the message.
+                    val errorBody = connection.errorStream
+                        ?.bufferedReader(Charsets.UTF_8)?.readText().orEmpty()
+                    val upstreamStatus = runCatching {
+                        Json.parseToJsonElement(errorBody)
+                            .jsonObject["error"]?.jsonObject
+                            ?.get("upstreamStatus")?.jsonPrimitive?.intOrNull
+                    }.getOrNull()
                     return@withContext Result.failure(
-                        when (code) {
-                            401, 403 -> AiException.Unauthorized(code)
-                            429 -> AiException.RateLimited()
-                            in 500..599 -> AiException.ServerError(code)
-                            else -> AiException.Http(code)
+                        if (upstreamStatus != null) {
+                            AiException.ProviderError(upstreamStatus, code)
+                        } else {
+                            when (code) {
+                                401, 403 -> AiException.Unauthorized(code)
+                                429 -> AiException.RateLimited()
+                                in 500..599 -> AiException.ServerError(code)
+                                else -> AiException.Http(code)
+                            }
                         }
                     )
                 }

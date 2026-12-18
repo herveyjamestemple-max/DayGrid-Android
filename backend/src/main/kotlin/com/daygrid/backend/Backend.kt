@@ -237,6 +237,7 @@ internal fun forwardChatCompletion(
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("Authorization", "Bearer $apiKey")
         }
+        var retryAfterSeconds: Long? = null
         try {
             connection.outputStream.use { it.write(body) }
             val status = connection.responseCode
@@ -254,7 +255,7 @@ internal fun forwardChatCompletion(
             ) {
                 return last
             }
-            sleeper(retryDelayMillis(attempt, connection.getHeaderField("Retry-After")?.trim()?.toLongOrNull()))
+            retryAfterSeconds = connection.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
         } catch (e: java.net.SocketTimeoutException) {
             // Ambiguous: the provider may already have processed the request.
             println(
@@ -263,8 +264,10 @@ internal fun forwardChatCompletion(
             )
             throw e
         } finally {
+            // Close the connection BEFORE backing off for a retry.
             connection.disconnect()
         }
+        sleeper(retryDelayMillis(attempt, retryAfterSeconds))
     }
     return last
 }

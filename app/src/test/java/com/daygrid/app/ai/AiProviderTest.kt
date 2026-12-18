@@ -163,6 +163,24 @@ class AiProviderTest {
     }
 
     @Test
+    fun upstreamAuthError_isProviderError_notBackendUnauthorized() = runBlocking {
+        server.status = 401
+        server.responseBody =
+            """{"error":{"message":"The AI provider rejected the request","upstreamStatus":401}}"""
+        val error = provider().chat(messages()).exceptionOrNull()
+        assertTrue(error is AiException.ProviderError && error.upstreamStatus == 401)
+    }
+
+    @Test
+    fun upstream503_isProviderErrorWithUpstreamStatus() = runBlocking {
+        server.status = 503
+        server.responseBody =
+            """{"error":{"message":"The AI provider rejected the request","upstreamStatus":503}}"""
+        val error = provider().chat(messages()).exceptionOrNull()
+        assertTrue(error is AiException.ProviderError && error.upstreamStatus == 503)
+    }
+
+    @Test
     fun http429_isRateLimited() = runBlocking {
         server.status = 429
         server.responseBody = """{"error":{"message":"slow down"}}"""

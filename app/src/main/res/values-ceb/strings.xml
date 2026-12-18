@@ -230,6 +230,7 @@
     <string name="assistant_error_timeout">Na-timeout ang AI hangyo. Palihug sulayi pag-usab.</string>
     <string name="assistant_error_provider_busy">Temporarily busy ang AI provider. Sulayi pag-usab unya.</string>
     <string name="assistant_error_bad_gateway">Wala mitubag ang AI provider sa saktong oras. Sulayi pag-usab.</string>
+    <string name="assistant_error_provider_auth">Gisalikway sa AI provider ang hangyo. Susiha ang configuration sa AI provider sa backend.</string>
     <string name="assistant_cancelled">Gikansela ang hangyo.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Ipaambit ang konteksto karon</string>

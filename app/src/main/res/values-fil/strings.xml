@@ -230,6 +230,7 @@
     <string name="assistant_error_timeout">Nag-timeout ang AI request. Subukan muli.</string>
     <string name="assistant_error_provider_busy">Pansamantalang abala ang AI provider. Subukan muli mamaya.</string>
     <string name="assistant_error_bad_gateway">Hindi tumugon ang AI provider sa tamang oras. Subukan muli.</string>
+    <string name="assistant_error_provider_auth">Tinanggihan ng AI provider ang request. Tingnan ang configuration ng AI provider sa backend.</string>
     <string name="assistant_cancelled">Kinansela ang kahilingan.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Ibahagi ang konteksto ngayon</string>

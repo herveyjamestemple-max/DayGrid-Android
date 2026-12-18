@@ -1,5 +1,21 @@
 # Changelog — DayGrid Android
 
+## 2026-12-18 (2.0.0, finalization) — code-review follow-ups
+
+- **Backend**: the upstream connection is now disconnected *before* the retry
+  backoff (previously held open up to 5 s). Retry policy unchanged: max 2
+  attempts, only 503/429, never 401/403/400/500/502 or timeouts.
+- **Android**: upstream provider failures are now distinguished from DayGrid
+  backend auth errors using the backend's sanitized `upstreamStatus` field
+  (`AiException.ProviderError`), with accurate messages for provider 401/403,
+  429, 503, 502/504 and other 5xx. No provider text or credentials shown.
+- **Assistant UX**: the Retry action is hidden after a user cancellation
+  ("Request canceled"); cancellation and request gating behavior unchanged.
+- **Tests**: app unit **77/77**, backend **23/23**. The new provider-error
+  tests caught a real defect (upstreamStatus was parsed from the wrong JSON
+  level), which is fixed. Builds: `assembleDebug`, `assembleRelease`,
+  `bundleRelease`, `lintDebug` all pass.
+
 ## 2026-12-18 (2.0.0, AI reliability phase) — timeout hierarchy, bounded retry, duplicate protection, clearer errors
 
 - **Timeout hierarchy**: backend upstream read timeout 60 s → **90 s**;

@@ -63,6 +63,10 @@ class AssistantViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    /** False for a user-cancelled request (Retry would be misleading there). */
+    private val _canRetry = MutableStateFlow(false)
+    val canRetry: StateFlow<Boolean> = _canRetry
+
     val isOnline: StateFlow<Boolean> = ConnectivityMonitor.isOnline
     val isConfigured: Boolean = AiProviderFactory.isConfigured()
 
@@ -100,6 +104,8 @@ class AssistantViewModel(
         sendJob?.cancel()
         sendJob = null
         _isSending.value = false
+        // A cancelled request is not a failure: no Retry action.
+        _canRetry.value = false
         _error.value = appContext.getString(R.string.assistant_cancelled)
     }
 
@@ -116,9 +122,11 @@ class AssistantViewModel(
 
     private suspend fun requestAssistantReply(requestId: Long) {
         _error.value = null
+        _canRetry.value = false
         if (!ConnectivityMonitor.isOnline.value) {
             if (requestGate.isCurrent(requestId)) {
                 _error.value = appContext.getString(R.string.assistant_offline)
+                _canRetry.value = true
             }
             return
         }
@@ -137,7 +145,10 @@ class AssistantViewModel(
             if (!requestGate.isCurrent(requestId) || !currentCoroutineContext().isActive) return
             result.fold(
                 onSuccess = { reply -> aiRepo.append(AiRole.ASSISTANT, reply) },
-                onFailure = { throwable -> _error.value = throwable.toUserMessage() }
+                onFailure = { throwable ->
+                    _error.value = throwable.toUserMessage()
+                    _canRetry.value = true
+                }
             )
         } finally {
             if (requestGate.isCurrent(requestId)) _isSending.value = false
@@ -160,6 +171,14 @@ class AssistantViewModel(
         }
         is AiException.Http ->
             appContext.getString(R.string.assistant_error_http, code)
+        is AiException.ProviderError -> when (upstreamStatus) {
+            401, 403 -> appContext.getString(R.string.assistant_error_provider_auth)
+            429 -> appContext.getString(R.string.assistant_error_rate_limited)
+            503 -> appContext.getString(R.string.assistant_error_provider_busy)
+            502, 504 -> appContext.getString(R.string.assistant_error_bad_gateway)
+            in 500..599 -> appContext.getString(R.string.assistant_error_server, httpStatus)
+            else -> appContext.getString(R.string.assistant_error_http, httpStatus)
+        }
         is AiException.Timeout -> appContext.getString(R.string.assistant_error_timeout)
         is AiException.BadResponse -> appContext.getString(R.string.assistant_error_generic)
         else -> appContext.getString(R.string.assistant_error_generic)

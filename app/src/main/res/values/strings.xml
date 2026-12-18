@@ -218,6 +218,7 @@
     <string name="assistant_error_timeout">The AI request timed out. Please retry.</string>
     <string name="assistant_error_provider_busy">The AI provider is temporarily experiencing high demand. Please try again in a moment.</string>
     <string name="assistant_error_bad_gateway">The AI provider did not respond in time. Please retry.</string>
+    <string name="assistant_error_provider_auth">The AI provider rejected the request. Check the AI provider configuration in the backend.</string>
     <string name="assistant_cancelled">Request canceled.</string>
     <string name="ai_settings_title">AI Assistant</string>
     <string name="ai_context_label">Share today\'s context</string>

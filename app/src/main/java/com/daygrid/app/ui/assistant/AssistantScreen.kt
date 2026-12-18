@@ -67,6 +67,7 @@ fun AssistantScreen(
     val draft by viewModel.draft.collectAsStateWithLifecycle()
     val isSending by viewModel.isSending.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+    val canRetry by viewModel.canRetry.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     var showClearConfirm by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
@@ -233,8 +234,10 @@ fun AssistantScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
-                            Button(onClick = { viewModel.retry() }) {
-                                Text(stringResource(R.string.assistant_retry))
+                            if (canRetry) {
+                                Button(onClick = { viewModel.retry() }) {
+                                    Text(stringResource(R.string.assistant_retry))
+                                }
                             }
                         }
                     }
