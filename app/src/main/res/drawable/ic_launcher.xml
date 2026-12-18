@@ -3,7 +3,17 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Legacy/splash tile: brand-green disc with the ascending-days mark. -->
     <path
         android:fillColor="#157347"
-        android:pathData="M54,4C26.7,4 4,26.7 4,54s22.7,50 50,50s50,-22.7 50,-50S81.3,4 54,4zM22.5,22.5h15v15h-15zM40.5,22.5h15v15h-15zM58.5,22.5h15v15h-15zM22.5,40.5h15v15h-15zM40.5,40.5h15v15h-15zM58.5,40.5h15v15h-15zM22.5,58.5h15v15h-15zM40.5,58.5h15v15h-15zM58.5,58.5h15v15h-15z"/>
+        android:pathData="M54,4C26.7,4 4,26.7 4,54s22.7,50 50,50s50,-22.7 50,-50S81.3,4 54,4z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.25" android:pathData="M30,30h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.25" android:pathData="M47.5,30h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.55" android:pathData="M65,30h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.25" android:pathData="M30,47.5h13v13h-13z"/>
+    <path android:fillColor="#F2B84B" android:pathData="M47.5,47.5h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.8" android:pathData="M65,47.5h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M30,65h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.8" android:pathData="M47.5,65h13v13h-13z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.25" android:pathData="M65,65h13v13h-13z"/>
 </vector>
