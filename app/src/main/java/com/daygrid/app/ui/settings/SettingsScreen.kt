@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    onOpenGuide: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val theme by viewModel.theme.collectAsStateWithLifecycle()
@@ -407,11 +408,34 @@ fun SettingsScreen(
                 }
             }
 
+            item(key = "guide-replay") {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenGuide,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.guide_title))
+                    }
+                    OutlinedButton(
+                        onClick = { viewModel.replayOnboarding() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.replay_welcome))
+                    }
+                }
+            }
+
             item(key = "about") {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     SectionHeader(title = stringResource(R.string.settings_about))
                     Text(
-                        text = stringResource(R.string.settings_version),
+                        text = stringResource(
+                            R.string.settings_version,
+                            com.daygrid.app.BuildConfig.VERSION_NAME
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
                     )

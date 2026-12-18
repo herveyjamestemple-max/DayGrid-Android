@@ -42,6 +42,7 @@ object Routes {
     const val CALENDAR = "calendar"
     const val STATISTICS = "statistics"
     const val SETTINGS = "settings"
+    const val GUIDE = "guide"
 
     fun habits(initialTab: String = "habits", create: Boolean = false) =
         "habits?tab=$initialTab&create=$create"
@@ -115,7 +116,8 @@ fun DayGridNavigation(factory: ViewModelProvider.Factory) {
                     onNavigateToCalendar = { navigateTopLevel(Routes.CALENDAR) },
                     onNavigateToStatistics = { navigateTopLevel(Routes.STATISTICS) },
                     onAddHabit = { navigateTopLevel(Routes.habits("habits", create = true)) },
-                    onAddTask = { navigateTopLevel(Routes.habits("tasks", create = true)) }
+                    onAddTask = { navigateTopLevel(Routes.habits("tasks", create = true)) },
+                    onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }
                 )
             }
             composable(
@@ -151,7 +153,18 @@ fun DayGridNavigation(factory: ViewModelProvider.Factory) {
             }
             composable(Routes.SETTINGS) {
                 val settingsVm: SettingsViewModel = viewModel(factory = factory)
-                SettingsScreen(viewModel = settingsVm)
+                SettingsScreen(
+                    viewModel = settingsVm,
+                    onOpenGuide = { navController.navigate(Routes.GUIDE) { launchSingleTop = true } }
+                )
+            }
+            composable(Routes.GUIDE) {
+                com.daygrid.app.ui.guide.GuideScreen(
+                    onNavigate = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
     }

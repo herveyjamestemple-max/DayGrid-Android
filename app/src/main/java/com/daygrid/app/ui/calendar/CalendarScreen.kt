@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -149,6 +150,37 @@ fun CalendarScreen(
             }
             Spacer(modifier = Modifier.height(6.dp))
 
+            // Legend (1.1.0): completion colors + task-due dot.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                LegendItem(
+                    color = MaterialTheme.colorScheme.primary,
+                    label = stringResource(R.string.legend_completed)
+                )
+                LegendItem(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    label = stringResource(R.string.legend_scheduled)
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(MaterialTheme.colorScheme.secondary)
+                    )
+                    Text(
+                        text = stringResource(R.string.legend_task_due),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             cells.chunked(7).forEach { week ->
                 Row(modifier = Modifier.fillMaxWidth()) {
                     week.forEach { day ->
@@ -191,6 +223,16 @@ fun CalendarScreen(
                                 fontWeight = if (day.isToday || day.isSelected) FontWeight.Bold
                                 else FontWeight.Normal
                             )
+                            if (day.dueTasks > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 3.dp)
+                                        .size(5.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondary)
+                                )
+                            }
                         }
                     }
                 }
@@ -279,6 +321,26 @@ fun CalendarScreen(
                 viewModel.saveHabit(habit)
                 showHabitForm = false
             }
+        )
+    }
+}
+
+@Composable
+private fun LegendItem(color: androidx.compose.ui.graphics.Color, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(14.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(color)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

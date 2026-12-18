@@ -84,7 +84,7 @@
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_animations">Mga animation</string>
     <string name="settings_delete_all">Burahin lahat ng datos</string>
-    <string name="settings_version">DayGrid 1.0.0</string>
+    <string name="settings_version">DayGrid %1$s</string>
     <string name="settings_privacy_summary">Iniimbak lamang ng DayGrid ang iyong mga gawi, gawain, at progreso sa device na ito. Walang account, walang cloud sync, walang tracking.</string>
 
     <string name="confirm_delete">Burahin</string>
@@ -176,4 +176,35 @@
     <string name="habit_best_streak">Pinakamahabang sunod-sunod</string>
     <string name="habit_completion_rate">Rate ng pagkakatapos</string>
     <string name="this_week">Ngayong linggo</string>
+    <string name="this_month">Ngayong buwan</string>
+    <string name="habits_done_count">Mga nakumpletong gawi</string>
+    <string name="legend_completed">Natapos</string>
+    <string name="legend_scheduled">Naka-schedule</string>
+    <string name="legend_task_due">May takdang gawain</string>
+    <string name="replay_welcome">Ulitin ang gabay sa pagsisimula</string>
+    <string name="guide_title">Gabay ng DayGrid</string>
+    <string name="guide_intro">Magiliw at offline na tulong sa paggamit ng DayGrid — walang account, walang internet, walang chat. Pumili ng paksa o magsimula sa ibaba.</string>
+    <string name="guide_get_started">Pagsisimula</string>
+    <string name="guide_gs_habit">Lumikha ng iyong unang gawi</string>
+    <string name="guide_gs_task">Magdagdag ng iyong unang gawain</string>
+    <string name="guide_gs_reminder">Magtakda ng paalala</string>
+    <string name="guide_habits_t">Mga Gawi</string>
+    <string name="guide_habits_b">Ang mga gawi ay mga routine na inuulit: araw-araw, sa mga araw ng trabaho, sa piniling araw, o may flexible weekly goal. I-tap ang checkbox para makumpleto ngayon. Ang mga araw na hindi naka-schedule ay hindi sumisira sa iyong streak.</string>
+    <string name="guide_tasks_t">Mga Gawain at Subtask</string>
+    <string name="guide_tasks_b">Ang mga gawain ay mga one-off na dapat matapos. Maglagay ng takdang petsa, prayoridad, kategorya, at checklist ng subtasks. Lumalabas ang mga naantalang gawain sa Home.</string>
+    <string name="guide_recurrence_t">Umuulit na mga gawain</string>
+    <string name="guide_recurrence_b">Itakda ang Ulitin sa Araw-araw, Lingguhan, o Buwanan (na may takdang petsa). Ang pagkumpleto ng isa ay awtomatikong mag-iiskedyul ng susunod — kokopyahin ang mga subtask nang walang check. Ang pag-undo ay hindi nagbubura ng susunod; i-archive ito kung nagkamali.</string>
+    <string name="guide_reminders_t">Mga Paalala</string>
+    <string name="guide_reminders_b">I-on ang switch ng paalala sa habit o task form at magtakda ng oras. Gumagamit ang DayGrid ng exact alarms kung pinapayagan ng Android; kung hindi, maaaring maantala nang kaunti. Ipinapakita ng Settings ang status at ang link sa system setting.</string>
+    <string name="guide_calendar_t">Kalendaryo</string>
+    <string name="guide_calendar_b">Ang berdeng araw ay may mga nakumpleto. I-tap ang anumang araw para makita ang mga gawi at gawain nito, kumpletuhin, o i-edit. Hindi puwedeng kumpletuhin nang maaga ang mga gawi sa hinaharap.</string>
+    <string name="guide_stats_t">Istatistika</string>
+    <string name="guide_stats_b">Laging kinukuwenta ang mga rate mula sa iyong tunay na mga tala — ngayon, huling 7 araw, at huling 30 araw — kasama ang streaks at consistency ng bawat gawi.</string>
+    <string name="guide_backup_t">Backup at Restore</string>
+    <string name="guide_backup_b">Settings → I-export ang backup ay nagse-save ng lahat (mga gawi, gawain, subtask, kasaysayan, kategorya) sa file na pipiliin mo. Bine-validate muna ng import ang file at ibinabalik ito nang transactional — hindi buburahin ng masamang file ang iyong datos.</string>
+    <string name="guide_open_habits">Buksan ang Mga Gawi</string>
+    <string name="guide_open_tasks">Buksan ang Mga Gawain</string>
+    <string name="guide_open_calendar">Buksan ang Kalendaryo</string>
+    <string name="guide_open_statistics">Buksan ang Istatistika</string>
+    <string name="guide_open_settings">Buksan ang Mga Setting</string>
 </resources>

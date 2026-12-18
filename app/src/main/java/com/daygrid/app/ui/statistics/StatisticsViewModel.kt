@@ -27,7 +27,9 @@ data class StatsUiState(
     val last7Days: List<Pair<Long, Int>> = emptyList(),
     val activeTaskCount: Int = 0,
     val completedTaskCount: Int = 0,
-    val totalCompletions: Int = 0
+    val totalCompletions: Int = 0,
+    val monthHabitCompletions: Int = 0,
+    val monthTasksCompleted: Int = 0
 )
 
 class StatisticsViewModel(
@@ -39,8 +41,8 @@ class StatisticsViewModel(
         habitRepo.getActiveHabits(),
         habitRepo.getAllCompletions(),
         taskRepo.observeActiveTaskCount(),
-        taskRepo.observeCompletedTaskCount()
-    ) { habits, completions, activeTasks, completedTasks ->
+        taskRepo.getCompletedTasks()
+    ) { habits, completions, activeTasks, completedTaskList ->
         val today = DateUtils.getStartOfDay(System.currentTimeMillis())
         val activeIds = habits.map { it.id }.toSet()
         val datesByHabit = completions.groupBy(
@@ -101,8 +103,16 @@ class StatisticsViewModel(
             perHabit = perHabit,
             last7Days = last7,
             activeTaskCount = activeTasks,
-            completedTaskCount = completedTasks,
-            totalCompletions = completions.count { it.habitId in activeIds }
+            completedTaskCount = completedTaskList.size,
+            totalCompletions = completions.count { it.habitId in activeIds },
+            monthHabitCompletions = completions.count {
+                it.habitId in activeIds &&
+                    DateUtils.getStartOfDay(it.date) >= DateUtils.getMonthStart(today)
+            },
+            monthTasksCompleted = completedTaskList.count { task ->
+                val at = task.completedAt ?: 0L
+                at in DateUtils.getMonthStart(today)..today + 24 * 60 * 60 * 1000L
+            }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 }

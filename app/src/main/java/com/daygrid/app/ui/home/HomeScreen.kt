@@ -55,7 +55,8 @@ fun HomeScreen(
     onNavigateToCalendar: () -> Unit,
     onNavigateToStatistics: () -> Unit,
     onAddHabit: () -> Unit,
-    onAddTask: () -> Unit
+    onAddTask: () -> Unit,
+    onOpenGuide: () -> Unit = {}
 ) {
     val todayHabits by viewModel.todayHabits.collectAsStateWithLifecycle(initialValue = emptyList())
     val todayTasks by viewModel.todayTasks.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -86,7 +87,12 @@ fun HomeScreen(
                     style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(16.dp))
+                androidx.compose.material3.TextButton(onClick = onOpenGuide) {
+                    Text(
+                        text = stringResource(R.string.guide_title),
+                        style = androidx.compose.material3.MaterialTheme.typography.labelLarge
+                    )
+                }
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,

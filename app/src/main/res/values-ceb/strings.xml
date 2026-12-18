@@ -84,7 +84,7 @@
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_animations">Mga animation</string>
     <string name="settings_delete_all">Tangtanga ang tanan nga datos</string>
-    <string name="settings_version">DayGrid 1.0.0</string>
+    <string name="settings_version">DayGrid %1$s</string>
     <string name="settings_privacy_summary">Ang DayGrid nagtipig lamang sa imong mga batasan, buluhaton, ug pag-uswag niining device. Walay account, walay cloud sync, walay tracking.</string>
 
     <string name="confirm_delete">Tangtanga</string>
@@ -176,4 +176,35 @@
     <string name="habit_best_streak">Labing taas nga sunod-sunod</string>
     <string name="habit_completion_rate">Rate sa pagkahuman</string>
     <string name="this_week">Karong semana</string>
+    <string name="this_month">Karong bulan</string>
+    <string name="habits_done_count">Mga nahumang batasan</string>
+    <string name="legend_completed">Nahuman</string>
+    <string name="legend_scheduled">Naka-schedule</string>
+    <string name="legend_task_due">May takdang buluhaton</string>
+    <string name="replay_welcome">Subli ang giya sa pagsugod</string>
+    <string name="guide_title">Giya sa DayGrid</string>
+    <string name="guide_intro">Mahigalaon ug offline nga tabang sa paggamit sa DayGrid — walay account, walay internet, walay chat. Pagpili og hilisgutan o sugdi sa ubos.</string>
+    <string name="guide_get_started">Pagsugod</string>
+    <string name="guide_gs_habit">Paghimo sa imong unang batasan</string>
+    <string name="guide_gs_task">Dugangi ang imong unang buluhaton</string>
+    <string name="guide_gs_reminder">Ibutang ang pahinumdom</string>
+    <string name="guide_habits_t">Mga Batasan</string>
+    <string name="guide_habits_b">Ang mga batasan mao ang mga rutina nga gisubli: matag adlaw, sa mga adlaw sa trabaho, sa piniling adlaw, o may flexible weekly goal. I-tap ang checkbox aron makompleto karon. Ang mga adlaw nga wala naka-schedule dili makaguba sa imong streak.</string>
+    <string name="guide_tasks_t">Mga Buluhaton ug Subtasks</string>
+    <string name="guide_tasks_b">Ang mga buluhaton mao ang usa-ka-panahon nga buhaton. Pagbutang og takdang petsa, prayoridad, kategorya, ug checklist sa subtasks. Ang naulahing buluhaton makita sa Home.</string>
+    <string name="guide_recurrence_t">Nagsubli nga mga buluhaton</string>
+    <string name="guide_recurrence_b">Ibutang ang Pagsubli sa Matag adlaw, Matag semana, o Matag bulan (uban ang takdang petsa). Ang pagkompleto sa usa awtomatikong mag-iskedyul sa sunod — ang mga subtask ikopya nga walay check.</string>
+    <string name="guide_reminders_t">Mga Pahinumdom</string>
+    <string name="guide_reminders_b">I-on ang switch sa pahinumdom sa habit o task form ug ibutang ang oras. Gigamit sa DayGrid ang exact alarms kung gitugotan sa Android; kung dili, mahimong maulahi gamay. Gipakita sa Settings ang status.</string>
+    <string name="guide_calendar_t">Kalendaryo</string>
+    <string name="guide_calendar_b">Ang berde nga adlaw adunay mga nahuman. I-tap ang bisan unsang adlaw aron makita ang mga batasan ug buluhaton niini, kompletohon, o usbon.</string>
+    <string name="guide_stats_t">Istatistika</string>
+    <string name="guide_stats_b">Ang mga rate kanunay gikuwenta gikan sa imong tinuod nga mga tala — karon, kataposang 7 ka adlaw, ug kataposang 30 ka adlaw — uban ang mga streak ug consistency sa matag batasan.</string>
+    <string name="guide_backup_t">Backup ug Restore</string>
+    <string name="guide_backup_b">Settings → I-export ang backup nagtipig sa tanan (mga batasan, buluhaton, subtasks, kasaysayan, kategorya) sa file nga imong pilion. Ang import mag-validate una sa file ug ibalik kini sa transactional nga paagi.</string>
+    <string name="guide_open_habits">Ablihi ang Mga Batasan</string>
+    <string name="guide_open_tasks">Ablihi ang Mga Buluhaton</string>
+    <string name="guide_open_calendar">Ablihi ang Kalendaryo</string>
+    <string name="guide_open_statistics">Ablihi ang Istatistika</string>
+    <string name="guide_open_settings">Ablihi ang Mga Setting</string>
 </resources>

@@ -93,6 +93,11 @@ class SettingsViewModel(
         false
     }
 
+    /** Replays the welcome onboarding (language choice shows on its last page). */
+    fun replayOnboarding() {
+        viewModelScope.launch { settingsRepo.setOnboardingCompleted(false) }
+    }
+
     fun setTheme(value: Int) {
         viewModelScope.launch { settingsRepo.setTheme(value) }
     }
