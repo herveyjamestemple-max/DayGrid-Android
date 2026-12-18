@@ -1,6 +1,7 @@
 package com.daygrid.app.ui.home
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -57,6 +59,8 @@ fun HomeScreen(
 ) {
     val todayHabits by viewModel.todayHabits.collectAsStateWithLifecycle(initialValue = emptyList())
     val todayTasks by viewModel.todayTasks.collectAsStateWithLifecycle(initialValue = emptyList())
+    val overdueTasks by viewModel.overdueTasks.collectAsStateWithLifecycle(initialValue = emptyList())
+    val weekCounts by viewModel.weekCounts.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val scrollState = rememberLazyListState()
 
@@ -99,6 +103,31 @@ fun HomeScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Greeting header (time-of-day aware, localized).
+            item {
+                val now = System.currentTimeMillis()
+                val hour = java.util.Calendar.getInstance().apply { timeInMillis = now }
+                    .get(java.util.Calendar.HOUR_OF_DAY)
+                val greetingRes = when {
+                    hour < 12 -> R.string.greeting_morning
+                    hour < 18 -> R.string.greeting_afternoon
+                    else -> R.string.greeting_evening
+                }
+                Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Text(
+                        text = stringResource(greetingRes),
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${DateUtils.getDayName(DateUtils.getDayOfWeek(now))}, " +
+                            "${DateUtils.getMonthName(DateUtils.getMonth(now))} ${DateUtils.getDayOfMonth(now)}",
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             // Daily Summary Card — both denominators are TODAY's items, so the
             // card honestly answers "how is today going" (real stored data).
             item {
@@ -108,6 +137,69 @@ fun HomeScreen(
                     activeTasks = todayTasks.size,
                     completedTasks = todayTasks.count { it.isCompleted }
                 )
+            }
+
+            // Weekly overview strip (completion counts, last 7 days).
+            if (weekCounts.isNotEmpty()) {
+                item {
+                    DayGridCard {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = stringResource(R.string.this_week),
+                                style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.padding(top = 10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                weekCounts.forEach { (day, count) ->
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = count.toString(),
+                                            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .width(20.dp)
+                                                .height((6 + minOf(count, 10) * 4).dp)
+                                                .background(
+                                                    androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                                                    androidx.compose.foundation.shape.RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
+                                                )
+                                        )
+                                        Text(
+                                            text = DateUtils.getShortDayName(DateUtils.getDayOfWeek(day)),
+                                            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Overdue tasks need attention first.
+            if (overdueTasks.isNotEmpty()) {
+                item {
+                    SectionHeader(title = stringResource(R.string.overdue))
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        overdueTasks.forEach { task ->
+                            TaskCard(
+                                task = task,
+                                onToggle = { viewModel.toggleTaskCompletion(task.id, !task.isCompleted) },
+                                onClick = onNavigateToTasks
+                            )
+                        }
+                    }
+                }
             }
 
             // Today's Habits

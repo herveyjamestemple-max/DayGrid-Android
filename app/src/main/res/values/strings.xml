@@ -163,6 +163,7 @@
     <string name="habit_streak">Current Streak</string>
     <string name="habit_best_streak">Best Streak</string>
     <string name="habit_completion_rate">Completion Rate</string>
+    <string name="this_week">This week</string>
     <string name="backup_export">Export backup</string>
     <string name="backup_import">Import backup</string>
     <string name="backup_last">Last backup: %1$s</string>

@@ -35,6 +35,17 @@ class HomeViewModel(
 
     val todayTasks: Flow<List<Task>> = taskRepo.getTasksDueOnDate(today)
 
+    val overdueTasks: Flow<List<Task>> = taskRepo.getOverdueTasks(today)
+
+    /** Completion counts for the last 7 days (oldest → today) for the weekly strip. */
+    val weekCounts: Flow<List<Pair<Long, Int>>> = habitRepo.getAllCompletions().map { completions ->
+        val t = DateUtils.getStartOfDay(System.currentTimeMillis())
+        (6 downTo 0).map { offset ->
+            val day = DateUtils.addDays(t, -offset)
+            day to completions.count { DateUtils.getStartOfDay(it.date) == day }
+        }
+    }
+
     val activeTaskCount: Flow<Int> = taskRepo.observeActiveTaskCount()
 
     val completedTaskCount: Flow<Int> = taskRepo.observeCompletedTaskCount()
