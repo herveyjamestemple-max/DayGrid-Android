@@ -148,4 +148,25 @@
     <string name="habit_pending_desc">Hindi pa natatapos ang gawi</string>
     <string name="task_completed_desc">Minarkahan bilang natapos ang gawain</string>
     <string name="task_pending_desc">Hindi pa natatapos ang gawain</string>
+    <string name="task_recurrence">Ulitin</string>
+    <string name="recurrence_none">Hindi umuulit</string>
+    <string name="recurrence_daily">Araw-araw</string>
+    <string name="recurrence_weekly">Lingguhan</string>
+    <string name="recurrence_monthly">Buwanan</string>
+    <string name="recurrence_every">Bawat %1$d</string>
+    <string name="recurrence_needs_due_date">Kailangan ng takdang petsa ang umuulit na gawain</string>
+    <string name="subtasks">Mga Subtask</string>
+    <string name="add_subtask">Magdagdag ng subtask</string>
+    <string name="subtasks_progress">%1$d/%2$d subtasks</string>
+    <string name="task_search_hint">Maghanap ng gawain</string>
+    <string name="search_no_results">Walang tumutugmang gawain</string>
+    <string name="sort_due_date">Takdang petsa</string>
+    <string name="sort_priority">Prayoridad</string>
+    <string name="sort_newest">Pinakabago</string>
+    <string name="weekly_goal">Layunin sa linggo</string>
+    <string name="weekly_goal_off">Naka-off</string>
+    <string name="weekly_goal_progress">%1$d/%2$d ngayong linggo</string>
+    <string name="greeting_morning">Magandang umaga</string>
+    <string name="greeting_afternoon">Magandang hapon</string>
+    <string name="greeting_evening">Magandang gabi</string>
 </resources>

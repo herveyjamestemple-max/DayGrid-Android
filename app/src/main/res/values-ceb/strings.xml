@@ -148,4 +148,25 @@
     <string name="habit_pending_desc">Wala pa nahuman ang batasan</string>
     <string name="task_completed_desc">Gimarkahan nga nahuman ang buluhaton</string>
     <string name="task_pending_desc">Wala pa nahuman ang buluhaton</string>
+    <string name="task_recurrence">Pagsubli</string>
+    <string name="recurrence_none">Dili magsubli</string>
+    <string name="recurrence_daily">Matag adlaw</string>
+    <string name="recurrence_weekly">Matag semana</string>
+    <string name="recurrence_monthly">Matag bulan</string>
+    <string name="recurrence_every">Matag %1$d</string>
+    <string name="recurrence_needs_due_date">Nagkinahanglan og takdang petsa ang nagsubli nga buluhaton</string>
+    <string name="subtasks">Mga Subtask</string>
+    <string name="add_subtask">Dugangi og subtask</string>
+    <string name="subtasks_progress">%1$d/%2$d subtasks</string>
+    <string name="task_search_hint">Pangitaa ang buluhaton</string>
+    <string name="search_no_results">Walay katugbang nga buluhaton</string>
+    <string name="sort_due_date">Takdang petsa</string>
+    <string name="sort_priority">Prayoridad</string>
+    <string name="sort_newest">Pinakabago</string>
+    <string name="weekly_goal">Tumong sa semana</string>
+    <string name="weekly_goal_off">Naka-off</string>
+    <string name="weekly_goal_progress">%1$d/%2$d karong semana</string>
+    <string name="greeting_morning">Maayong buntag</string>
+    <string name="greeting_afternoon">Maayong hapon</string>
+    <string name="greeting_evening">Maayong gabii</string>
 </resources>

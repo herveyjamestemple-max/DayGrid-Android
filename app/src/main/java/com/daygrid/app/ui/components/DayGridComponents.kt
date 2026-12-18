@@ -236,7 +236,9 @@ fun TaskCard(
     task: com.daygrid.app.data.Task,
     onToggle: () -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subtaskProgress: Pair<Int, Int>? = null,
+    recurrenceLabel: String? = null
 ) {
     val priorityColor = when (task.priority) {
         com.daygrid.app.data.Task.Priority.HIGH -> androidx.compose.material3.MaterialTheme.colorScheme.error
@@ -295,6 +297,36 @@ fun TaskCard(
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                         color = if (task.isOverdue()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                if (subtaskProgress != null || recurrenceLabel != null) {
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        recurrenceLabel?.let { label ->
+                            // Text glyph instead of an icon: the extended-icons
+                            // artifact in this Compose version has no Refresh/
+                            // Repeat glyph under those names.
+                            Text(
+                                text = "↻",
+                                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = label,
+                                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        subtaskProgress?.let { (done, total) ->
+                            Text(
+                                text = stringResource(R.string.subtasks_progress, done, total),
+                                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
         }

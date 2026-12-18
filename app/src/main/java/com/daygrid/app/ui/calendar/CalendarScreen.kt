@@ -69,6 +69,12 @@ fun CalendarScreen(
 
     var editingTask by remember { mutableStateOf<Task?>(null) }
     var showTaskForm by remember { mutableStateOf(false) }
+    var editingSubtasks by remember {
+        mutableStateOf<List<com.daygrid.app.data.Subtask>>(emptyList())
+    }
+    androidx.compose.runtime.LaunchedEffect(editingTask?.id) {
+        editingTask?.let { editingSubtasks = viewModel.getSubtasksOnce(it.id) }
+    }
     var editingHabit by remember { mutableStateOf<Habit?>(null) }
     var showHabitForm by remember { mutableStateOf(false) }
 
@@ -242,7 +248,7 @@ fun CalendarScreen(
                 detail.tasks.forEach { task ->
                     TaskCard(
                         task = task,
-                        onToggle = { viewModel.toggleTask(task.id, !task.isCompleted) },
+                        onToggle = { viewModel.toggleTask(task, !task.isCompleted) },
                         onClick = { editingTask = task; showTaskForm = true }
                     )
                 }
@@ -255,9 +261,10 @@ fun CalendarScreen(
         TaskFormDialog(
             existing = editingTask,
             categories = categories,
+            existingSubtasks = editingSubtasks,
             onDismiss = { showTaskForm = false },
-            onSave = { task ->
-                viewModel.saveTask(task)
+            onSave = { task, subtasks ->
+                viewModel.saveTask(task, subtasks)
                 showTaskForm = false
             }
         )

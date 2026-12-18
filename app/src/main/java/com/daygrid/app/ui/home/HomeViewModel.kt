@@ -10,6 +10,7 @@ import com.daygrid.app.notification.ReminderScheduler
 import com.daygrid.app.util.DateUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -45,7 +46,17 @@ class HomeViewModel(
     }
 
     fun toggleTaskCompletion(taskId: Long, completed: Boolean) {
-        viewModelScope.launch { taskRepo.setCompletionState(taskId, completed) }
+        viewModelScope.launch {
+            val task = taskRepo.getTaskById(taskId).first() ?: return@launch
+            if (completed) {
+                val next = taskRepo.completeWithRecurrence(task)
+                ReminderScheduler.scheduleTaskReminder(appContext, task)
+                if (next != null) ReminderScheduler.scheduleTaskReminder(appContext, next)
+            } else {
+                taskRepo.setCompletionState(taskId, false)
+                ReminderScheduler.scheduleTaskReminder(appContext, task.copy(isCompleted = false))
+            }
+        }
     }
 
     fun archiveHabit(habitId: Long) {

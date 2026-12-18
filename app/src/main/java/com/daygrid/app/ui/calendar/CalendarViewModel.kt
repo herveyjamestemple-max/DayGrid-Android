@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -148,14 +149,23 @@ class CalendarViewModel(
         viewModelScope.launch { habitRepo.setCompletion(habitId, date, completed) }
     }
 
-    fun toggleTask(taskId: Long, completed: Boolean) {
-        viewModelScope.launch { taskRepo.setCompletionState(taskId, completed) }
+    fun toggleTask(task: com.daygrid.app.data.Task, completed: Boolean) {
+        viewModelScope.launch {
+            if (completed) {
+                val next = taskRepo.completeWithRecurrence(task)
+                ReminderScheduler.scheduleTaskReminder(appContext, task)
+                if (next != null) ReminderScheduler.scheduleTaskReminder(appContext, next)
+            } else {
+                taskRepo.setCompletionState(task.id, false)
+                ReminderScheduler.scheduleTaskReminder(appContext, task.copy(isCompleted = false))
+            }
+        }
     }
 
     val categories = categoryRepo.getAllCategories()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveTask(task: Task) {
+    fun saveTask(task: Task, subtasks: List<com.daygrid.app.data.Subtask>) {
         viewModelScope.launch {
             val saved = if (task.id == 0L) {
                 task.copy(id = taskRepo.insert(task))
@@ -163,9 +173,13 @@ class CalendarViewModel(
                 taskRepo.update(task)
                 task
             }
+            taskRepo.syncSubtasks(saved.id, subtasks)
             ReminderScheduler.scheduleTaskReminder(appContext, saved)
         }
     }
+
+    suspend fun getSubtasksOnce(taskId: Long): List<com.daygrid.app.data.Subtask> =
+        taskRepo.getSubtasksForTask(taskId).first()
 
     fun saveHabit(habit: Habit) {
         viewModelScope.launch {

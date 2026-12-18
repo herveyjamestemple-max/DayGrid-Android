@@ -88,11 +88,18 @@ fun HabitsScreen(
         }
     }
     var habitToArchive by remember { mutableStateOf<Habit?>(null) }
+    var editingSubtasks by remember { mutableStateOf<List<com.daygrid.app.data.Subtask>>(emptyList()) }
+
+    androidx.compose.runtime.LaunchedEffect(editingTask?.id) {
+        editingTask?.let { editingSubtasks = tasksViewModel.getSubtasksOnce(it.id) }
+    }
 
     val habits by habitsViewModel.habits.collectAsStateWithLifecycle()
     val categories by habitsViewModel.categories.collectAsStateWithLifecycle()
     val tasks by tasksViewModel.activeTasks.collectAsStateWithLifecycle()
     val completedTasks by tasksViewModel.completedTasks.collectAsStateWithLifecycle()
+    val taskQuery by tasksViewModel.queryState.collectAsStateWithLifecycle()
+    val taskSortMode by tasksViewModel.sortModeState.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val hapticsEnabled by remember {
@@ -238,9 +245,13 @@ fun HabitsScreen(
             TasksTabContent(
                 items = tasks,
                 completedItems = completedTasks,
+                query = taskQuery,
+                onQueryChange = { tasksViewModel.setQuery(it) },
+                sortMode = taskSortMode,
+                onSortModeChange = { tasksViewModel.setSortMode(it) },
                 onToggle = { task, completed ->
                     performToggleHaptic()
-                    tasksViewModel.toggle(task.id, completed)
+                    tasksViewModel.toggle(task, completed)
                 },
                 onClickTask = { task -> editingTask = task; showTaskForm = true },
                 onAddFirst = { editingTask = null; showTaskForm = true },
@@ -265,9 +276,10 @@ fun HabitsScreen(
         TaskFormDialog(
             existing = editingTask,
             categories = categories,
+            existingSubtasks = editingSubtasks,
             onDismiss = { showTaskForm = false },
-            onSave = { task ->
-                tasksViewModel.save(task)
+            onSave = { task, subtasks ->
+                tasksViewModel.save(task, subtasks)
                 showTaskForm = false
             }
         )
