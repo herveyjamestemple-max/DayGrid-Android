@@ -39,15 +39,15 @@ android {
         targetSdk = 34
         versionCode = 3
         versionName = "2.0.0"
-        // AI proxy configuration (2.0): app communicates ONLY with the secure backend proxy.
-        // Zero private provider API keys are ever stored in or shipped with the Android app.
-        buildConfigField(
-            "String", "AI_BASE_URL",
-            "\"${System.getenv("DAYGRID_AI_PROXY_URL") ?: "http://10.0.2.2:8787"}\""
-        )
+        // AI proxy configuration (2.0): the app talks ONLY to the secure DayGrid
+        // backend proxy and carries zero provider credentials.
+        // - debug:  local emulator host by default (http://10.0.2.2:8787)
+        // - release: NO localhost fallback. A production HTTPS URL must be
+        //   supplied via DAYGRID_AI_PROXY_URL; otherwise the assistant honestly
+        //   reports "not configured". See backend/DEPLOYMENT.md.
         buildConfigField(
             "String", "AI_MODEL",
-            "\"${System.getenv("DAYGRID_AI_MODEL") ?: "gpt-4o-mini"}\""
+            "\"${System.getenv("DAYGRID_AI_MODEL") ?: "gemini-3.8-flash"}\""
         )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -74,10 +74,20 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Production backend only. No localhost fallback in release builds.
+            buildConfigField(
+                "String", "AI_BASE_URL",
+                "\"${System.getenv("DAYGRID_AI_PROXY_URL") ?: ""}\""
+            )
         }
         debug {
             isDebuggable = true
             isMinifyEnabled = false
+            // Local development backend (emulator -> host loopback).
+            buildConfigField(
+                "String", "AI_BASE_URL",
+                "\"${System.getenv("DAYGRID_AI_PROXY_URL") ?: "http://10.0.2.2:8787"}\""
+            )
         }
     }
 

@@ -1,0 +1,25 @@
+[Unit]
+Description=DayGrid AI backend proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Secrets live in /etc/daygrid-ai.env (chmod 600, root:root), never in Git:
+#   DAYGRID_AI_API_KEY=...
+#   DAYGRID_AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+#   DAYGRID_AI_MODEL=gemini-3.8-flash
+EnvironmentFile=/etc/daygrid-ai.env
+ExecStart=/opt/daygrid-ai/bin/backend
+User=daygrid
+Group=daygrid
+Restart=always
+RestartSec=5
+# Hardening: backend needs no filesystem writes.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

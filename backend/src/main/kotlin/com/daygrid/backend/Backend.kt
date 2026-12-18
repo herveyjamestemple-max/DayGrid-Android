@@ -42,7 +42,10 @@ private const val MAX_UPSTREAM_ERROR_CHARS = 300
 private val json = Json { ignoreUnknownKeys = true }
 
 fun main() {
-    val port = System.getenv("DAYGRID_PORT")?.toIntOrNull() ?: 8787
+    // DAYGRID_PORT wins; PORT is the convention most PaaS platforms inject.
+    val port = System.getenv("DAYGRID_PORT")?.toIntOrNull()
+        ?: System.getenv("PORT")?.toIntOrNull()
+        ?: 8787
     val apiKey = System.getenv("DAYGRID_AI_API_KEY").orEmpty()
     val baseUrl = System.getenv("DAYGRID_AI_BASE_URL") ?: "https://api.openai.com/v1"
     val modelOverride = System.getenv("DAYGRID_AI_MODEL")?.takeIf { it.isNotBlank() }
@@ -73,7 +76,7 @@ fun main() {
         }
         exchange.respondJson(
             200,
-            """{"status":"ok","configured":${apiKey.isNotBlank()}}"""
+            """{"status":"ok","configured":${apiKey.isNotBlank()},"model":${jsonString(modelOverride ?: "client")},"auth":${backendToken.isNotBlank()}}"""
         )
     }
 

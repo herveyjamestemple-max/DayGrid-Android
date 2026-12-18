@@ -1,0 +1,27 @@
+# Render Blueprint for the DayGrid AI backend.
+#
+# IMPORTANT (verified Dec 2026): Render's FREE plan spins the service down
+# after ~15 minutes without traffic, so it does NOT provide 24/7 availability.
+# Use `plan: starter` (paid, ~$7/mo) only with the account holder's approval.
+# See backend/DEPLOYMENT.md for the full comparison.
+services:
+  - type: web
+    name: daygrid-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      # Secret: set in the Render dashboard, never committed.
+      - key: DAYGRID_AI_API_KEY
+        sync: false
+      - key: DAYGRID_AI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: DAYGRID_AI_MODEL
+        value: gemini-3.8-flash
+      - key: DAYGRID_RATE_LIMIT
+        value: "30"
+      - key: DAYGRID_MAX_BODY_BYTES
+        value: "262144"
