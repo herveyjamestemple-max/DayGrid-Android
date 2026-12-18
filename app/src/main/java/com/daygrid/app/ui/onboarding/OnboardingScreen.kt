@@ -1,5 +1,10 @@
 package com.daygrid.app.ui.onboarding
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -104,12 +109,34 @@ fun OnboardingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.height(96.dp)
-                )
+                // Branded tile: first page shows the actual DayGrid grid mark
+                // (green tile, white/amber cells); later pages use soft tiles.
+                Box(
+                    modifier = Modifier
+                        .size(112.dp)
+                        .background(
+                            color = if (page == 0) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.primaryContainer,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (page == 0) {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = null,
+                            tint = androidx.compose.ui.graphics.Color.Unspecified,
+                            modifier = Modifier.size(72.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(56.dp)
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(28.dp))
                 Text(
                     text = stringResource(item.titleRes),
@@ -147,7 +174,14 @@ fun OnboardingScreen(
             }
         }
 
-        // Language selection
+        // Language selection — shown ONLY on the last onboarding page
+        // (1.1.0 fix: it previously repeated on every page). The choice is
+        // persisted on finish/skip and can be changed anytime in Settings.
+        AnimatedVisibility(
+            visible = isLastPage,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -167,6 +201,7 @@ fun OnboardingScreen(
                     )
                 }
             }
+        }
         }
 
         Spacer(modifier = Modifier.height(20.dp))

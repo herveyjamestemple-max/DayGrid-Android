@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DayGrid</string>
+    <string name="splash_tagline">Himua nga Makahulogan ang Matag Adlaw</string>
 
     <string name="onboarding_welcome">Maayong pag-abot sa DayGrid</string>
     <string name="onboarding_organize">Himusa ang imong mga batasan ug rutina</string>
