@@ -110,9 +110,20 @@ Config verified against Google's live docs (December 2026):
 
 ## Live verification status
 
-**BLOCKED on credentials**: no `DAYGRID_AI_API_KEY` is configured in this
-environment, so no genuine model response has been observed in the app. The
-rest of the AI feature (UI, persistence, offline handling, error taxonomy,
-backend security) is implemented and automated-tested. Once the key above is
-set and the backend is running, send a message in Assistant to complete the
-live acceptance test.
+**Gemini integration verified working (December 2026)**: the Android Assistant
+received a genuine model-generated reply through the DayGrid backend
+(`gemini-3.8-flash`, user-verified on the `daygrid_api34` emulator).
+
+Re-checks during this session confirmed the full request path (app → backend →
+Gemini → backend → app) and relayed provider failures honestly:
+- Gemini intermittently returned **503** (model overloaded) → the app shows
+  "AI service temporarily unavailable (HTTP 503)" with Retry.
+- One request exceeded the 60 s read timeout on a thinking-model response →
+  shown as a timeout/retry error.
+These are provider-side conditions, never replaced with fabricated answers.
+If 503s persist, pick a different available model id for `DAYGRID_AI_MODEL`
+and restart the backend (the backend override is authoritative; the app does
+not need rebuilding).
+
+No API key has ever been present in the APK, AAB, Git history or logs; the
+key exists only in the backend process environment.
